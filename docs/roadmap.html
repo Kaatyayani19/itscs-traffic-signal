@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ITSCS Roadmap</title>
+<style>
+  :root{
+    --asphalt: #1c2024;
+    --asphalt-2: #23282d;
+    --card: #262b30;
+    --card-border: #343b42;
+    --text: #eef0f2;
+    --text-dim: #9aa3ab;
+    --lane: #4a545c;
+    --red: #e5484d;
+    --amber: #f0a83a;
+    --green: #3fb56d;
+    --blue: #5b9fd6;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background: var(--asphalt);
+    color: var(--text);
+    padding: 28px 16px 80px;
+  }
+  .wrap{max-width: 620px; margin: 0 auto;}
+
+  header{margin-bottom: 20px;}
+  .kicker{color: var(--blue); font-size: 13px; letter-spacing: 0.02em; margin: 0 0 6px;}
+  h1{font-size: 26px; line-height: 1.25; margin: 0 0 10px; font-weight: 700;}
+  .sub{color: var(--text-dim); font-size: 15px; line-height: 1.6; margin: 0;}
+
+  .progress-block{
+    margin: 22px 0 28px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .progress-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;}
+  .progress-top .label{font-size:14px; color:var(--text-dim);}
+  .progress-top .pct{font-size:22px; font-weight:700;}
+  .bar-track{height:10px; background:var(--asphalt-2); border-radius:6px; overflow:hidden;}
+  .bar-fill{height:100%; background: linear-gradient(90deg, var(--red), var(--amber) 50%, var(--green)); width:0%; border-radius:6px; transition: width 0.4s ease;}
+
+  .faq{
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 30px;
+  }
+  .faq h2{font-size:15px; margin:0 0 10px; color: var(--text);}
+  .faq details{margin-bottom:8px; border-bottom: 1px solid var(--card-border); padding-bottom:8px;}
+  .faq details:last-child{border-bottom:none; margin-bottom:0; padding-bottom:0;}
+  .faq summary{cursor:pointer; font-size:14px; font-weight:600; color: var(--text);}
+  .faq p{font-size:13.5px; color: var(--text-dim); line-height:1.55; margin: 8px 0 0;}
+
+  .road{position:relative; padding-left: 34px;}
+  .road::before{
+    content:"";
+    position:absolute;
+    left: 13px; top: 10px; bottom: 10px;
+    width: 2px;
+    background: repeating-linear-gradient(to bottom, var(--lane) 0, var(--lane) 8px, transparent 8px, transparent 16px);
+  }
+
+  .phase{position:relative; margin-bottom: 18px;}
+  .marker{
+    position:absolute; left: -34px; top: 2px;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--asphalt-2);
+    border: 2px solid var(--lane);
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:700; color: var(--text-dim);
+    z-index: 1;
+  }
+  .marker.dot-red{border-color: var(--red); color:var(--red);}
+  .marker.dot-amber{border-color: var(--amber); color:var(--amber);}
+  .marker.dot-green{border-color: var(--green); color:var(--green); background: rgba(63,181,109,0.12);}
+
+  .card{
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .card-head{
+    padding: 14px 16px;
+    cursor: pointer;
+    display:flex; justify-content:space-between; align-items:center;
+    gap: 12px;
+  }
+  .card-head:hover{background: rgba(255,255,255,0.02);}
+  .card-title{font-size:15.5px; font-weight:700; margin:0;}
+  .card-blurb{font-size:13px; color:var(--text-dim); margin: 3px 0 0;}
+  .chev{color:var(--text-dim); font-size:12px; transition: transform 0.2s ease; flex-shrink:0;}
+  .phase.open .chev{transform: rotate(90deg);}
+
+  .card-body{display:none; padding: 0 16px 16px;}
+  .phase.open .card-body{display:block;}
+
+  .section-label{font-size:11.5px; text-transform:uppercase; letter-spacing:0.04em; color: var(--blue); margin: 14px 0 6px;}
+  .section-label:first-child{margin-top:2px;}
+  ul.study{margin:0; padding-left:18px; font-size:13.5px; color:var(--text-dim); line-height:1.6;}
+  ul.study li{margin-bottom:3px;}
+
+  .task{display:flex; align-items:flex-start; gap:9px; padding:7px 0; font-size:14px; cursor:pointer;}
+  .task input{margin-top:3px; width:16px; height:16px; accent-color: var(--green); cursor:pointer; flex-shrink:0;}
+  .task span{line-height:1.4;}
+  .task.done span{color:var(--text-dim); text-decoration: line-through;}
+
+  footer{text-align:center; color:var(--text-dim); font-size:12.5px; margin-top: 30px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="kicker">Your project, one small step at a time</p>
+    <h1>Intelligent Traffic Signal Control System</h1>
+    <p class="sub">This is your roadmap. Tap a stop to open it, read the short explanation, check off what you study and what you build. Your progress is saved automatically.</p>
+  </header>
+
+  <div class="progress-block">
+    <div class="progress-top">
+      <span class="label">Overall progress</span>
+      <span class="pct" id="pctLabel">0%</span>
+    </div>
+    <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+  </div>
+
+  <div class="faq">
+    <h2>A few doubts, answered up front</h2>
+    <details>
+      <summary>Do I need a real camera and real traffic lights?</summary>
+      <p>No. Start with a downloaded traffic video (search "traffic intersection footage" on YouTube, download a short clip). You build and test everything on that video first. A real camera or LEDs are optional extras for later, once the software works.</p>
+    </details>
+    <details>
+      <summary>Do I need to deeply understand how YOLO works internally?</summary>
+      <p>No. You need to understand it conceptually (what goes in, what comes out) so you can use it well. You will not write YOLO from scratch — you use a pretrained model and call it like a tool.</p>
+    </details>
+    <details>
+      <summary>What if fuzzy logic feels confusing?</summary>
+      <p>It is the newest idea here for most people. Stop 6 breaks it into the smallest possible version: a few plain "if busy, then more time" rules. You do not need the advanced math to get a working version.</p>
+    </details>
+    <details>
+      <summary>What order should I actually follow?</summary>
+      <p>Top to bottom, stop by stop. Each stop only needs what came before it. Skipping ahead is fine to look around, but build in order.</p>
+    </details>
+  </div>
+
+  <div class="road" id="road"></div>
+
+  <footer>Come back anytime — ask me to explain any stop, or to help you write the code for it.</footer>
+</div>
+
+<script>
+const PHASES = [
+  {
+    id: "p0",
+    title: "Stop 0 · Know the big idea",
+    blurb: "Understand what you're building before touching code.",
+    study: [],
+    explain: "Right now a traffic light just counts seconds, no matter how many cars are waiting. Your project watches each lane with a camera, counts the cars, and gives busy lanes more green time and empty lanes less. That's the whole idea — everything else is just building the pieces that make this happen.",
+    tasks: [
+      "Read your own project plan again, out loud, in your own words",
+      "Draw the 5-box pipeline on paper from memory: Camera → Detect → Count → Decide → Signal",
+      "Write one sentence: 'My project is...' and say it to someone"
+    ]
+  },
+  {
+    id: "p1",
+    title: "Stop 1 · Learn the ideas behind it",
+    blurb: "Six small topics, taught one at a time — this is your sub-tracker for this stop.",
+    study: [],
+    explain: "You don't need to master all of this before writing a line of code. We go topic by topic, slowly, with small visuals and small focus points for each — nothing big at once. Check off a topic once it's been taught and makes sense to you.",
+    tasks: [
+      "Topic 1 — Image & video processing basics (grayscale, thresholding, contours, edge detection)",
+      "Topic 2 — Object detection basics (bounding boxes, IoU, non-max suppression, confidence)",
+      "Topic 3 — YOLO, conceptually (image in → list of boxes + labels out)",
+      "Topic 4 — Fuzzy logic (membership functions, IF-THEN rules, defuzzification)",
+      "Topic 5 — Traffic basics (signal phases, cycle time, queue length)",
+      "Topic 6 — Python refresher (functions, classes, reading files)"
+    ]
+  },
+  {
+    id: "p2",
+    title: "Stop 2 · Set up your toolbox",
+    blurb: "Install everything once so nothing interrupts you later.",
+    study: [],
+    explain: "This is just getting your computer ready — like laying out ingredients before cooking. Python is the language, OpenCV lets you work with video, Ultralytics gives you YOLOv8 ready-made.",
+    tasks: [
+      "Install Python 3.10+",
+      "Create a project folder and a virtual environment",
+      "Install: opencv-python, ultralytics, numpy",
+      "Run 'import cv2' and 'from ultralytics import YOLO' with no errors"
+    ]
+  },
+  {
+    id: "p3",
+    title: "Stop 3 · Get a video into your code",
+    blurb: "Before detecting cars, just get the video playing through OpenCV.",
+    study: ["OpenCV basics: reading video, drawing shapes, defining a region of interest (ROI)"],
+    explain: "This step has no AI yet. You're just opening a traffic video file with OpenCV and drawing a box on screen for each lane you care about. If you can see the video play with a box drawn over one lane, you've done this stop.",
+    tasks: [
+      "Download one short traffic intersection video",
+      "Write a script that opens and plays the video frame by frame",
+      "Draw one rectangle on screen marking a single lane"
+    ]
+  },
+  {
+    id: "p4",
+    title: "Stop 4 · Teach the computer to spot vehicles",
+    blurb: "Run YOLOv8 on your video and see boxes appear on cars.",
+    study: [],
+    explain: "You load the pretrained YOLOv8 model and hand it each video frame. It hands back a list of boxes, each one saying 'there's a car here' or 'there's a bus here', with how sure it is. You're not training anything — just using a model someone else already trained.",
+    tasks: [
+      "Load a pretrained YOLOv8 model in your script",
+      "Run it on one frame and print what it detects",
+      "Draw the detection boxes on the video as it plays",
+      "Keep only vehicle classes: car, truck, bus, motorcycle"
+    ]
+  },
+  {
+    id: "p5",
+    title: "Stop 5 · Count cars, lane by lane",
+    blurb: "Turn boxes into a number: how many vehicles are in each lane right now.",
+    study: ["Queue length / traffic density estimation"],
+    explain: "For each lane box you drew in Stop 3, check which detected vehicles from Stop 4 fall inside it. Count them. Now you have one number per lane — this number is what decides the green light time.",
+    tasks: [
+      "Check which vehicle detections fall inside each lane box",
+      "Count vehicles per lane, per frame",
+      "Show live counts on screen next to each lane"
+    ]
+  },
+  {
+    id: "p6",
+    title: "Stop 6 · Build the decision maker",
+    blurb: "Turn 'lane has 12 cars' into 'give it 40 seconds of green'.",
+    study: ["Fuzzy logic: fuzzification, rule base (IF-THEN), defuzzification", "(Optional) Reinforcement learning basics, if you want to go further"],
+    explain: "This is the brain of the project. Start simple with plain rules, no library needed: IF count is low, THEN green = 15s. IF medium, THEN green = 30s. IF high, THEN green = 50s. Once that works, you can upgrade to a real fuzzy logic library (like scikit-fuzzy) for smoother decisions.",
+    tasks: [
+      "Write simple IF-THEN rules mapping count ranges to green-light seconds",
+      "Test the rules with made-up numbers before connecting real data",
+      "(Optional upgrade) Rebuild the rules using a fuzzy logic library"
+    ]
+  },
+  {
+    id: "p7",
+    title: "Stop 7 · Make the signal obey",
+    blurb: "Turn a decided number of seconds into an actual light change.",
+    study: ["Signal phases: red / yellow / green, cycle time"],
+    explain: "This can live entirely on your screen first — draw four circles (one per lane) that turn red, yellow, green in the right order for the right number of seconds. Physical LEDs are an optional add-on later, not a requirement to have a working project.",
+    tasks: [
+      "Build a simple on-screen simulation of 4 signals (red/yellow/green)",
+      "Make each signal's green time controlled by Stop 6's decision",
+      "Cycle through all lanes in order, one green at a time"
+    ]
+  },
+  {
+    id: "p8",
+    title: "Stop 8 · Build a screen to watch it work",
+    blurb: "A simple live dashboard showing counts and signal decisions.",
+    study: ["Basic Flask or Streamlit"],
+    explain: "This is what makes your project demo-able to someone else. Streamlit is the faster option for a beginner — a few lines of Python and you get a live webpage showing lane counts and current signal state.",
+    tasks: [
+      "Install Streamlit (or Flask)",
+      "Display live vehicle counts per lane on a webpage",
+      "Display current signal state per lane on the same page"
+    ]
+  },
+  {
+    id: "p9",
+    title: "Stop 9 · Put it all together",
+    blurb: "Connect every stop into one continuous pipeline and test it.",
+    study: [],
+    explain: "Now the pieces meet: video in → detect → count → decide → signal → dashboard, running in a loop, continuously, on your test video. Expect bugs here — that's normal, this is where everything gets wired together for the first time.",
+    tasks: [
+      "Run the full pipeline start to end on one video without crashing",
+      "Watch it for 2+ minutes and confirm green times actually change with traffic",
+      "Fix at least one bug you find while watching it run"
+    ]
+  },
+  {
+    id: "p10",
+    title: "Stop 10 · Show it off",
+    blurb: "Prepare your demo — simulation is enough, hardware is a bonus.",
+    study: [],
+    explain: "You don't need physical LEDs to have a complete, impressive project. A clean run on a recorded video with the dashboard open is a full demo. If you want to go further, wiring real LEDs to a Raspberry Pi/Arduino is the natural next step.",
+    tasks: [
+      "Record a 1–2 minute demo video of the full system running",
+      "Prepare 3 sentences explaining the project for someone who's never heard of it",
+      "(Optional) Wire physical LEDs to show real signal changes"
+    ]
+  }
+];
+
+const road = document.getElementById('road');
+const state = {}; // id -> array of booleans
+
+function taskKey(pid, idx){ return `itscs:${pid}:${idx}`; }
+
+async function loadState(){
+  for(const p of PHASES){
+    state[p.id] = new Array(p.tasks.length).fill(false);
+    for(let i=0;i<p.tasks.length;i++){
+      try{
+        const res = await window.storage.get(taskKey(p.id,i));
+        if(res && res.value === 'true') state[p.id][i] = true;
+      }catch(e){ /* key not set yet, leave false */ }
+    }
+  }
+}
+
+function totalStats(){
+  let done=0, total=0;
+  for(const p of PHASES){ total += p.tasks.length; done += state[p.id].filter(Boolean).length; }
+  return {done, total};
+}
+
+function phaseStatus(p){
+  const arr = state[p.id];
+  if(arr.length === 0) return 'amber';
+  const done = arr.filter(Boolean).length;
+  if(done === 0) return 'red';
+  if(done === arr.length) return 'green';
+  return 'amber';
+}
+
+function render(){
+  road.innerHTML = '';
+  PHASES.forEach((p, idx) => {
+    const phaseEl = document.createElement('div');
+    phaseEl.className = 'phase';
+    phaseEl.id = 'phase-' + p.id;
+
+    const status = phaseStatus(p);
+    const marker = document.createElement('div');
+    marker.className = 'marker dot-' + status;
+    marker.textContent = idx;
+    phaseEl.appendChild(marker);
+
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const head = document.createElement('div');
+    head.className = 'card-head';
+    head.innerHTML = `<div><p class="card-title">${p.title}</p><p class="card-blurb">${p.blurb}</p></div><span class="chev">▸</span>`;
+    head.addEventListener('click', () => {
+      phaseEl.classList.toggle('open');
+    });
+    card.appendChild(head);
+
+    const body = document.createElement('div');
+    body.className = 'card-body';
+
+    const explain = document.createElement('p');
+    explain.className = 'card-blurb';
+    explain.style.fontSize = '13.5px';
+    explain.style.lineHeight = '1.6';
+    explain.style.color = 'var(--text)';
+    explain.style.margin = '2px 0 4px';
+    explain.textContent = p.explain;
+    body.appendChild(explain);
+
+    if(p.study.length){
+      const lbl = document.createElement('div');
+      lbl.className = 'section-label';
+      lbl.textContent = 'Study this first';
+      body.appendChild(lbl);
+      const ul = document.createElement('ul');
+      ul.className = 'study';
+      p.study.forEach(s => {
+        const li = document.createElement('li');
+        li.textContent = s;
+        ul.appendChild(li);
+      });
+      body.appendChild(ul);
+    }
+
+    const lbl2 = document.createElement('div');
+    lbl2.className = 'section-label';
+    lbl2.textContent = 'Do this';
+    body.appendChild(lbl2);
+
+    p.tasks.forEach((t, i) => {
+      const row = document.createElement('label');
+      row.className = 'task' + (state[p.id][i] ? ' done' : '');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = state[p.id][i];
+      cb.addEventListener('change', async () => {
+        state[p.id][i] = cb.checked;
+        row.classList.toggle('done', cb.checked);
+        try{ await window.storage.set(taskKey(p.id,i), String(cb.checked)); }
+        catch(e){ console.error('save failed', e); }
+        marker.className = 'marker dot-' + phaseStatus(p);
+        updateProgress();
+      });
+      const span = document.createElement('span');
+      span.textContent = t;
+      row.appendChild(cb);
+      row.appendChild(span);
+      body.appendChild(row);
+    });
+
+    card.appendChild(body);
+    phaseEl.appendChild(card);
+    road.appendChild(phaseEl);
+  });
+}
+
+function updateProgress(){
+  const {done, total} = totalStats();
+  const pct = total === 0 ? 0 : Math.round((done/total)*100);
+  document.getElementById('pctLabel').textContent = pct + '%';
+  document.getElementById('barFill').style.width = pct + '%';
+}
+
+(async function init(){
+  await loadState();
+  render();
+  updateProgress();
+  // open the first not-fully-done phase by default
+  const firstOpen = PHASES.find(p => phaseStatus(p) !== 'green') || PHASES[0];
+  document.getElementById('phase-' + firstOpen.id).classList.add('open');
+})();
+</script>
+</body>
+</html>
