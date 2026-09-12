@@ -9,7 +9,6 @@
 <style>
   :root{
     --paper: #f7f5f0;
-    --paper-2: #efece4;
     --ink: #23262b;
     --ink-dim: #61666d;
     --rule: #ddd8cc;
@@ -25,69 +24,104 @@
     background: var(--paper);
     color: var(--ink);
     font-family: 'Inter', -apple-system, sans-serif;
-    padding: 40px 18px 100px;
+    padding: 36px 16px 100px;
   }
   .wrap{max-width: 700px; margin: 0 auto;}
   h1,h2,h3{font-family:'Fraunces', Georgia, serif; font-weight:600; margin:0;}
 
-  .cover{margin-bottom: 44px;}
-  .cover .eyebrow{color: var(--ink-dim); font-size: 13px; margin: 0 0 10px;}
-  .cover h1{font-size: 34px; line-height:1.2; letter-spacing:-0.01em;}
-  .cover .tag{font-size: 15px; color: var(--ink-dim); margin-top: 10px; max-width: 46ch; line-height:1.6;}
+  .cover{margin-bottom: 30px;}
+  .cover .eyebrow{color: var(--ink-dim); font-size: 13px; margin: 0 0 8px;}
+  .cover h1{font-size: 30px; line-height:1.2; letter-spacing:-0.01em;}
+  .cover .tag{font-size: 14.5px; color: var(--ink-dim); margin-top: 8px; max-width: 46ch; line-height:1.6;}
 
-  nav{
-    display:flex; flex-wrap:wrap; gap:8px;
-    margin-bottom: 46px;
+  .quicknav{
+    position: sticky; top: 0; z-index: 5;
+    display:flex; flex-wrap:wrap; gap:7px;
+    background: var(--paper);
+    padding: 10px 0 16px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--rule);
   }
-  nav a{
-    font-size: 13px; color: var(--ink); text-decoration:none;
+  .quicknav a{
+    font-size: 12.5px; color: var(--ink); text-decoration:none; font-weight:500;
     padding: 6px 12px; border: 1px solid var(--rule); border-radius: 20px;
     background: var(--card);
   }
-  nav a:hover{border-color: var(--blue); color: var(--blue);}
+  .quicknav a:hover{border-color: var(--blue); color: var(--blue);}
 
-  section{margin-bottom: 56px;}
-  section h2{font-size: 24px; margin-bottom: 6px;}
-  .section-sub{color: var(--ink-dim); font-size: 14px; margin: 0 0 22px;}
+  .big-section{margin: 40px 0 10px;}
+  .big-section .eyebrow{font-size:12.5px; color: var(--ink-dim); text-transform:uppercase; letter-spacing:0.05em; margin:0 0 4px;}
+  .big-section h2{font-size: 22px;}
+  .big-section .desc{font-size:13.5px; color:var(--ink-dim); margin:5px 0 18px;}
 
-  p.body-text{font-size: 15.5px; line-height: 1.75; margin: 0 0 14px; max-width: 62ch;}
+  p.body-text{font-size: 15px; line-height: 1.75; margin: 0 0 14px; max-width: 62ch;}
   .callout{
-    background: var(--card); border-left: 3px solid var(--blue);
-    padding: 14px 18px; border-radius: 6px; font-size: 14.5px; line-height:1.65;
-    color: var(--ink); margin: 16px 0;
+    background: #fbfaf6; border-left: 3px solid var(--blue);
+    padding: 12px 16px; border-radius: 6px; font-size: 14px; line-height:1.6;
+    color: var(--ink); margin: 14px 0;
   }
   .callout b{color: var(--blue);}
+  code{background:#eeece4; padding:1px 5px; border-radius:4px; font-size:0.92em;}
 
   .diagram-box{
+    background: #fcfbf8; border: 1px solid var(--rule); border-radius: 10px;
+    padding: 16px; margin: 14px 0; overflow-x: auto;
+  }
+  .diagram-caption{font-size: 12px; color: var(--ink-dim); text-align:center; margin-top: 8px;}
+
+  /* Topic accordion cards */
+  .topic-card{
     background: var(--card); border: 1px solid var(--rule); border-radius: 12px;
-    padding: 20px; margin: 20px 0; overflow-x: auto;
+    margin-bottom: 10px; overflow:hidden;
   }
-  .diagram-caption{font-size: 12.5px; color: var(--ink-dim); text-align:center; margin-top: 10px;}
-
-  ul.simple{padding-left: 20px; margin: 0 0 14px; font-size: 15px; line-height: 1.7;}
-  ul.simple li{margin-bottom: 6px;}
-
-  .term-grid{display:grid; grid-template-columns: 1fr; gap: 10px; margin: 18px 0;}
-  .term{
-    background: var(--card); border: 1px solid var(--rule); border-radius: 8px;
-    padding: 12px 14px;
+  .topic-card summary{
+    list-style:none; cursor:pointer; padding: 14px 16px;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
   }
-  .term .name{font-weight: 600; font-size: 14px; margin-bottom: 3px;}
-  .term .def{font-size: 13.5px; color: var(--ink-dim); line-height: 1.55;}
+  .topic-card summary::-webkit-details-marker{display:none;}
+  .topic-card summary .left{display:flex; align-items:center; gap:10px;}
+  .topic-card summary .num{
+    width:24px; height:24px; border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:700; background: var(--paper); color: var(--ink-dim);
+  }
+  .topic-card summary .title{font-size:14.5px; font-weight:600;}
+  .topic-card .chev{color:var(--ink-dim); font-size:12px; transition: transform .15s ease; flex-shrink:0;}
+  .topic-card[open] .chev{transform: rotate(90deg);}
+  .topic-card[open] summary{border-bottom:1px solid var(--rule);}
 
-  .divider{height:1px; background: var(--rule); margin: 44px 0;}
+  .badge{font-size:10.5px; font-weight:600; padding:3px 9px; border-radius: 20px; white-space:nowrap;}
+  .badge.covered{background:#e9f4ee; color: var(--green);}
+  .badge.progress{background:#fbf1e2; color: var(--amber);}
+  .badge.pending{background:#f0eee7; color: var(--ink-dim);}
+
+  .topic-body{padding: 4px 18px 18px;}
+  .subhead{font-size:13.5px; font-weight:700; margin: 16px 0 6px; color: var(--ink);}
+  .subhead:first-child{margin-top:2px;}
+
+  ul.simple{padding-left: 18px; margin: 0 0 10px; font-size: 14px; line-height: 1.65;}
+  ul.simple li{margin-bottom: 5px;}
+
+  .term-grid{display:grid; grid-template-columns: 1fr; gap: 8px; margin: 10px 0;}
+  .term{background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px;}
+  .term .name{font-weight: 600; font-size: 13.5px; margin-bottom: 2px;}
+  .term .def{font-size: 13px; color: var(--ink-dim); line-height: 1.5;}
+
+  .pending-note{font-size:13px; color:var(--ink-dim); font-style:italic; padding: 6px 0 2px;}
+
+  .divider{height:1px; background: var(--rule); margin: 12px 0 36px;}
 
   #doubts .qa{
     background: var(--card); border: 1px solid var(--rule); border-radius: 10px;
-    padding: 16px 18px; margin-bottom: 14px;
+    padding: 14px 16px; margin-bottom: 10px;
   }
-  #doubts .q{font-weight: 600; font-size: 14.5px; margin-bottom: 6px; color: var(--ink);}
+  #doubts .q{font-weight: 600; font-size: 14px; margin-bottom: 5px; color: var(--ink);}
   #doubts .q::before{content: "Q — "; color: var(--blue);}
-  #doubts .a{font-size: 14px; color: var(--ink-dim); line-height: 1.65;}
+  #doubts .a{font-size: 13.5px; color: var(--ink-dim); line-height: 1.6;}
   #doubts .a::before{content: "A — "; color: var(--green); font-weight:600;}
-  #doubts .empty{color: var(--ink-dim); font-size: 14px; font-style: italic;}
+  #doubts .empty{color: var(--ink-dim); font-size: 13.5px; font-style: italic;}
 
-  footer{text-align:center; color: var(--ink-dim); font-size: 12.5px; margin-top: 30px;}
+  footer{text-align:center; color: var(--ink-dim); font-size: 12px; margin-top: 26px;}
 </style>
 </head>
 <body>
@@ -96,30 +130,31 @@
   <div class="cover">
     <p class="eyebrow">Project notebook</p>
     <h1>Intelligent Traffic Signal Control System</h1>
-    <p class="tag">Plain-language notes as we build this, step by step. Every doubt I ask gets answered and saved here too, so nothing gets lost.</p>
+    <p class="tag">Plain-language notes as we build this, step by step. Click a topic to open just that one — everything's split up so you can revise one piece at a time without scrolling past the rest.</p>
   </div>
 
-  <nav>
-    <a href="#big-idea">The Big Idea</a>
-    <a href="#stop1">Stop 1 — Concepts</a>
-    <a href="#stop2">Stop 2 — Toolbox</a>
-    <a href="#repo">Folder &amp; GitHub</a>
-    <a href="#doubts">Doubts &amp; Answers</a>
+  <nav class="quicknav">
+    <a href="#overview">Overview</a>
+    <a href="#concepts">Concepts</a>
+    <a href="#setup">Setup &amp; project</a>
+    <a href="#doubts">Doubts &amp; answers</a>
   </nav>
 
-  <section id="big-idea">
-    <h2>The Big Idea</h2>
-    <p class="section-sub">What we're actually building, in one breath</p>
+  <!-- OVERVIEW -->
+  <div class="big-section" id="overview">
+    <p class="eyebrow">Start here</p>
+    <h2>The big idea</h2>
+    <p class="desc">What we're actually building, in one breath</p>
+
     <p class="body-text">A normal traffic light just counts seconds — 30 seconds green, no matter how many cars are waiting, or how few. Our system watches each lane with a camera, counts how many vehicles are sitting there right now, and gives busy lanes more green time and empty lanes less. That's it. Everything we build is just the machinery to make that one idea work, automatically, live.</p>
 
     <div class="diagram-box">
       <svg viewBox="0 0 720 170" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; font-family:'Inter',sans-serif;">
         <defs>
-          <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <marker id="arrow0" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
             <path d="M0,0 L6,3 L0,6 Z" fill="#9a958a"/>
           </marker>
         </defs>
-        <!-- boxes -->
         <g font-size="12.5" font-weight="600">
           <rect x="10" y="55" width="118" height="58" rx="8" fill="#eef2fb" stroke="#2d5fb0" stroke-width="1.3"/>
           <text x="69" y="80" text-anchor="middle" fill="#23262b">Camera</text>
@@ -141,13 +176,13 @@
           <text x="644" y="80" text-anchor="middle" fill="#23262b">Signal</text>
           <text x="644" y="96" text-anchor="middle" font-size="10.5" font-weight="400" fill="#61666d">light changes</text>
         </g>
-        <g stroke="#9a958a" stroke-width="1.5" marker-end="url(#arrow)">
+        <g stroke="#9a958a" stroke-width="1.5" marker-end="url(#arrow0)">
           <line x1="128" y1="84" x2="150" y2="84"/>
           <line x1="270" y1="84" x2="292" y2="84"/>
           <line x1="412" y1="84" x2="434" y2="84"/>
           <line x1="554" y1="84" x2="576" y2="84"/>
         </g>
-        <path d="M 644 113 C 644 150, 69 150, 69 113" fill="none" stroke="#c9c4b6" stroke-width="1.2" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+        <path d="M 644 113 C 644 150, 69 150, 69 113" fill="none" stroke="#c9c4b6" stroke-width="1.2" stroke-dasharray="3,3" marker-end="url(#arrow0)"/>
         <text x="360" y="163" text-anchor="middle" font-size="10.5" fill="#9a958a">this repeats, forever, in a live loop</text>
       </svg>
       <p class="diagram-caption">The whole project is this loop, running continuously.</p>
@@ -156,116 +191,391 @@
     <div class="callout">
       <b>Why this matters:</b> a fixed-timer light wastes time on empty lanes and makes busy lanes wait too long. Reacting to real traffic, lane by lane, is the entire value of the project.
     </div>
-  </section>
+  </div>
 
   <div class="divider"></div>
 
-  <section id="stop1">
-    <h2>Stop 1 — Concepts to know</h2>
-    <p class="section-sub">The words you'll keep running into, explained simply</p>
-    <p class="body-text">You don't need to master these before writing code — just get comfortable enough that the words aren't scary. Here's each one in plain language.</p>
+  <!-- CONCEPTS -->
+  <div class="big-section" id="concepts">
+    <p class="eyebrow">Stop 1</p>
+    <h2>Concepts, one topic at a time</h2>
+    <p class="desc">Six topics, taught slowly. Tap one open to read or revise it — the rest stay collapsed.</p>
 
-    <div class="term-grid">
-      <div class="term">
-        <div class="name">Bounding box</div>
-        <div class="def">A rectangle drawn around an object the model found — like "there's a car inside this box."</div>
+    <details class="topic-card">
+      <summary>
+        <div class="left"><span class="num">1</span><span class="title">Image &amp; video processing</span></div>
+        <span class="badge covered">Covered</span>
+        <span class="chev">▸</span>
+      </summary>
+      <div class="topic-body">
+
+        <div class="subhead">Grayscale — covered</div>
+        <p class="body-text">A color video frame stores three numbers per pixel (red, green, blue). Grayscale conversion squashes those three into one number: how bright that spot is, ignoring the color. It matters because most of what we need later — edges, shapes, vehicle blobs — only needs brightness, not color, so working with one number per pixel instead of three makes everything downstream simpler and faster.</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 560 200" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; font-family:'Inter',sans-serif;">
+            <defs>
+              <marker id="arrowg" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 Z" fill="#9a958a"/>
+              </marker>
+            </defs>
+            <text x="115" y="24" text-anchor="middle" font-size="12" font-weight="600" fill="#23262b">Color pixel</text>
+            <g stroke="#ddd8cc" stroke-width="1">
+              <rect x="70" y="36" width="45" height="45" fill="#c8524f"/>
+              <rect x="115" y="36" width="45" height="45" fill="#2d5fb0"/>
+              <rect x="70" y="81" width="45" height="45" fill="#2f7d56"/>
+              <rect x="115" y="81" width="45" height="45" fill="#c8862f"/>
+            </g>
+            <text x="115" y="145" text-anchor="middle" font-size="10.5" fill="#61666d">R, G, B per pixel</text>
+
+            <line x1="185" y1="100" x2="245" y2="100" stroke="#9a958a" stroke-width="1.5" marker-end="url(#arrowg)"/>
+            <text x="215" y="90" text-anchor="middle" font-size="10" fill="#61666d">combine</text>
+
+            <text x="400" y="24" text-anchor="middle" font-size="12" font-weight="600" fill="#23262b">Grayscale pixel</text>
+            <g stroke="#ddd8cc" stroke-width="1">
+              <rect x="355" y="36" width="45" height="45" fill="#6b6b6b"/>
+              <rect x="400" y="36" width="45" height="45" fill="#a8a8a8"/>
+              <rect x="355" y="81" width="45" height="45" fill="#3d3d3d"/>
+              <rect x="400" y="81" width="45" height="45" fill="#8c8c8c"/>
+            </g>
+            <text x="400" y="145" text-anchor="middle" font-size="10.5" fill="#61666d">one brightness number</text>
+            <text x="280" y="180" text-anchor="middle" font-size="10.5" fill="#9a958a">3 numbers (R,G,B) become 1 number (how bright)</text>
+          </svg>
+          <p class="diagram-caption">Green counts for more than red or blue, since eyes and cameras are most sensitive to it.</p>
+        </div>
+
+        <div class="callout">
+          <b>Code:</b> <code>gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)</code> — OpenCV does the math for you. Rough formula underneath: <code>0.299×R + 0.587×G + 0.114×B</code>. No need to memorize it, just know green is weighted heaviest.
+        </div>
+
+        <div class="subhead" style="margin-top:22px;">Thresholding — covered</div>
+        <p class="body-text">You already have grayscale — one brightness number per pixel, 0 to 255. Thresholding picks a cutoff (say 128) and asks one question per pixel: brighter or darker than the cutoff? Brighter becomes pure white, darker becomes pure black — nothing in between.</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; font-family:'Inter',sans-serif;">
+            <text x="300" y="22" text-anchor="middle" font-size="12" font-weight="600" fill="#23262b">Grayscale row (0–255)</text>
+            <g stroke="#ddd8cc" stroke-width="1">
+              <rect x="50" y="36" width="58" height="50" fill="#3d3d3d"/>
+              <rect x="108" y="36" width="58" height="50" fill="#6b6b6b"/>
+              <rect x="166" y="36" width="58" height="50" fill="#9c9c9c"/>
+              <rect x="224" y="36" width="58" height="50" fill="#b8b8b8"/>
+              <rect x="282" y="36" width="58" height="50" fill="#8c8c8c"/>
+              <rect x="340" y="36" width="58" height="50" fill="#5a5a5a"/>
+              <rect x="398" y="36" width="58" height="50" fill="#d8d8d8"/>
+              <rect x="456" y="36" width="58" height="50" fill="#eaeaea"/>
+            </g>
+            <text x="300" y="108" text-anchor="middle" font-size="10.5" fill="#61666d">cutoff = 128 — below → black, above → white</text>
+            <g stroke="#ddd8cc" stroke-width="1">
+              <rect x="50" y="130" width="58" height="50" fill="#111111"/>
+              <rect x="108" y="130" width="58" height="50" fill="#111111"/>
+              <rect x="166" y="130" width="58" height="50" fill="#111111"/>
+              <rect x="224" y="130" width="58" height="50" fill="#ffffff"/>
+              <rect x="282" y="130" width="58" height="50" fill="#111111"/>
+              <rect x="340" y="130" width="58" height="50" fill="#111111"/>
+              <rect x="398" y="130" width="58" height="50" fill="#ffffff"/>
+              <rect x="456" y="130" width="58" height="50" fill="#ffffff"/>
+            </g>
+          </svg>
+          <p class="diagram-caption">A blunt but fast way to separate "something" from "background."</p>
+        </div>
+
+        <div class="callout">
+          <b>Code:</b> <code>_, binary = cv2.threshold(gray, 128, 255, cv2.THRESH_BINARY)</code> — 128 is the cutoff, 255 is what "white" means.
+        </div>
+        <p class="body-text"><b>Honest note:</b> YOLOv8 does the actual vehicle-finding in this project, not thresholding directly — this is the foundation contours and edge detection build on next.</p>
+
+        <div class="subhead" style="margin-top:22px;">Contours — covered</div>
+        <p class="body-text">After thresholding you have blobs of white sitting on black. A contour is the outline traced around each separate white blob — like running a pencil around its edge. Once you have that outline, OpenCV can hand you a box around it, its area, its center — anything shape-related.</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; font-family:'Inter',sans-serif;">
+            <text x="140" y="22" text-anchor="middle" font-size="12" font-weight="600" fill="#23262b">Binary image</text>
+            <rect x="30" y="36" width="220" height="150" fill="#111111" stroke="#ddd8cc" stroke-width="1"/>
+            <ellipse cx="95" cy="90" rx="32" ry="22" fill="#ffffff"/>
+            <ellipse cx="180" cy="130" rx="26" ry="30" fill="#ffffff"/>
+
+            <line x1="270" y1="110" x2="320" y2="110" stroke="#9a958a" stroke-width="1.5" marker-end="url(#arrowc)"/>
+            <defs><marker id="arrowc" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#9a958a"/></marker></defs>
+            <text x="295" y="98" text-anchor="middle" font-size="10" fill="#61666d">trace</text>
+
+            <text x="470" y="22" text-anchor="middle" font-size="12" font-weight="600" fill="#23262b">Contours + boxes</text>
+            <rect x="340" y="36" width="220" height="150" fill="#111111" stroke="#ddd8cc" stroke-width="1"/>
+            <ellipse cx="405" cy="90" rx="32" ry="22" fill="#ffffff"/>
+            <ellipse cx="490" cy="130" rx="26" ry="30" fill="#ffffff"/>
+            <ellipse cx="405" cy="90" rx="32" ry="22" fill="none" stroke="#2d5fb0" stroke-width="2.2"/>
+            <ellipse cx="490" cy="130" rx="26" ry="30" fill="none" stroke="#2d5fb0" stroke-width="2.2"/>
+            <rect x="371" y="66" width="68" height="48" fill="none" stroke="#2f7d56" stroke-width="1.4" stroke-dasharray="4,3"/>
+            <rect x="462" y="98" width="56" height="64" fill="none" stroke="#2f7d56" stroke-width="1.4" stroke-dasharray="4,3"/>
+            <text x="300" y="212" text-anchor="middle" font-size="10.5" fill="#61666d">blue = traced outline · green = bounding box</text>
+          </svg>
+          <p class="diagram-caption">Count the contours, count the objects.</p>
+        </div>
+
+        <div class="callout">
+          <b>Code:</b> <code>contours, _ = cv2.findContours(binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)</code> then <code>x, y, w, h = cv2.boundingRect(c)</code> for each contour <code>c</code>.
+        </div>
+        <p class="body-text"><b>Honest note:</b> YOLOv8 does the real vehicle detection — this is the manual, simple version of the same idea, which makes YOLO's boxes make more sense later.</p>
+
+        <div class="subhead" style="margin-top:22px;">Edge detection — covered</div>
+        <p class="body-text">Instead of one fixed cutoff like thresholding, edge detection looks for sudden jumps in brightness between neighboring pixels. Barely any change → inside of an object or flat background, no edge. Sharp jump → almost always a boundary between two different things. Mark those jump spots and you get a thin outline of everything, not just clean blobs.</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; font-family:'Inter',sans-serif;">
+            <text x="300" y="22" text-anchor="middle" font-size="12" font-weight="600" fill="#23262b">Dark region meets light region</text>
+            <g stroke="#ddd8cc" stroke-width="0.4">
+              <rect x="60" y="36" width="36" height="46" fill="#1a1a1a"/>
+              <rect x="96" y="36" width="36" height="46" fill="#1e1e1e"/>
+              <rect x="132" y="36" width="36" height="46" fill="#242424"/>
+              <rect x="168" y="36" width="36" height="46" fill="#6a6a6a"/>
+              <rect x="204" y="36" width="36" height="46" fill="#c8c8c8"/>
+              <rect x="240" y="36" width="36" height="46" fill="#d8d8d8"/>
+              <rect x="276" y="36" width="36" height="46" fill="#dedede"/>
+            </g>
+            <path d="M 60 195 L 132 193 L 168 135 L 204 125 L 276 122" fill="none" stroke="#23262b" stroke-width="2"/>
+            <line x1="60" y1="205" x2="330" y2="205" stroke="#ddd8cc" stroke-width="1"/>
+            <text x="195" y="222" text-anchor="middle" font-size="10.5" fill="#61666d">brightness across the strip →</text>
+            <circle cx="182" cy="130" r="4.5" fill="#c8524f"/>
+            <line x1="182" y1="36" x2="182" y2="205" stroke="#c8524f" stroke-width="1.3" stroke-dasharray="4,3"/>
+            <text x="182" y="26" text-anchor="middle" font-size="10.5" fill="#c8524f" font-weight="600">edge marked here</text>
+          </svg>
+          <p class="diagram-caption">Steepest jump in brightness = an edge.</p>
+        </div>
+
+        <div class="callout">
+          <b>Code:</b> <code>edges = cv2.Canny(gray, 50, 150)</code> — jumps stronger than 150 are always kept, weaker than 50 always discarded, anything between kept only if connected to a strong edge.
+        </div>
+        <p class="body-text"><b>Honest note:</b> not what YOLOv8 uses either, but it's one of the oldest, most reliable building blocks in computer vision — understanding it makes the rest click faster.</p>
+
+        <div class="subhead" style="margin-top:18px; color:var(--green);">Topic 1 complete ✓</div>
+        <p class="pending-note">Grayscale, thresholding, contours, and edge detection — all covered. Next up: object detection basics.</p>
       </div>
-      <div class="term">
-        <div class="name">Confidence score</div>
-        <div class="def">How sure the model is about a detection, from 0 to 1. 0.9 means "pretty sure that's a car."</div>
+    </details>
+
+    <details class="topic-card">
+      <summary>
+        <div class="left"><span class="num">2</span><span class="title">Object detection basics</span></div>
+        <span class="badge covered">Covered</span>
+        <span class="chev">▸</span>
+      </summary>
+      <div class="topic-body">
+
+        <div class="subhead">Bounding boxes — covered</div>
+        <p class="body-text">A detection model doesn't outline an object's exact shape — it draws the smallest rectangle that fits tightly around it. That rectangle is just 4 numbers: the top-left corner's position (x, y), and its width and height. Cheap to compute, easy to compare, good enough for counting, checking overlap, and tracking — which is exactly what this project needs.</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 560 240" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; font-family:'Inter',sans-serif;">
+            <g>
+              <rect x="200" y="110" width="130" height="46" rx="9" fill="#5b9fd6"/>
+              <rect x="222" y="86" width="80" height="34" rx="7" fill="#5b9fd6"/>
+              <circle cx="228" cy="156" r="13" fill="#3a3a3a"/>
+              <circle cx="298" cy="156" r="13" fill="#3a3a3a"/>
+            </g>
+            <rect x="196" y="80" width="140" height="96" fill="none" stroke="#2f7d56" stroke-width="2" stroke-dasharray="5,4"/>
+            <text x="266" y="70" text-anchor="middle" font-size="11" fill="#2f7d56">bounding box</text>
+            <text x="266" y="205" text-anchor="middle" font-size="11" fill="#61666d">(x, y) = top-left corner, plus width &amp; height</text>
+          </svg>
+          <p class="diagram-caption">A box = 4 numbers: x, y, width, height.</p>
+        </div>
+
+        <div class="subhead" style="margin-top:22px;">Confidence scores — covered</div>
+        <p class="body-text">Alongside every box, the model gives a number from 0 to 1 saying how sure it is. 0.96 = almost certainly right. 0.21 = barely a guess. You set a cutoff (commonly 0.5) and discard anything below it — otherwise shadows, reflections, and blurry patches get counted as vehicles.</p>
+
+        <div class="callout">
+          <b>Code:</b> <code>results = model(frame, conf=0.5)</code> — only keep detections YOLOv8 is at least 50% sure about.
+        </div>
+        <p class="body-text">Too low a cutoff → false vehicles counted. Too high → real ones missed, especially partially hidden cars.</p>
+
+        <div class="subhead" style="margin-top:22px;">IoU — Intersection over Union — covered</div>
+        <p class="body-text">One question: how much do two boxes overlap? Take the overlap area, divide by the total area both boxes cover together. IoU = 0 means the boxes don't touch. IoU = 1 means they're identical. Above ~0.5 usually means "these are pointing at the same object."</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 560 220" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; font-family:'Inter',sans-serif;">
+            <rect x="60" y="40" width="170" height="115" fill="#5b9fd6" fill-opacity="0.25" stroke="#5b9fd6" stroke-width="2"/>
+            <rect x="140" y="80" width="170" height="115" fill="#f0a83a" fill-opacity="0.25" stroke="#f0a83a" stroke-width="2"/>
+            <rect x="140" y="80" width="90" height="75" fill="#7fd88f" fill-opacity="0.55"/>
+            <text x="185" y="122" text-anchor="middle" font-size="10.5" font-weight="700" fill="#23262b">overlap</text>
+            <text x="370" y="70" font-size="12" font-weight="600" fill="#23262b">IoU = overlap ÷ union</text>
+            <text x="370" y="95" font-size="11" fill="#61666d">0 → boxes don't touch</text>
+            <text x="370" y="115" font-size="11" fill="#61666d">1 → boxes match exactly</text>
+            <text x="370" y="135" font-size="11" fill="#61666d">above ~0.5 → "same object"</text>
+          </svg>
+          <p class="diagram-caption">One box measures how similar two boxes are.</p>
+        </div>
+        <p class="body-text"><b>Note:</b> you won't write this math yourself — the library handles it. It matters here because it sets up non-max suppression, next.</p>
+
+        <div class="subhead" style="margin-top:22px;">Non-max suppression (NMS) — covered</div>
+        <p class="body-text">YOLOv8 often proposes several boxes around the same car. NMS cleans it up: keep the highest-confidence box, throw away every other box whose IoU with it is above a threshold (commonly 0.45). Repeat for the next-highest remaining box. Without this, one real car could get counted 3–4 times.</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 560 210" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; font-family:'Inter',sans-serif;">
+            <text x="130" y="22" text-anchor="middle" font-size="12" font-weight="600" fill="#23262b">Before NMS</text>
+            <rect x="30" y="34" width="200" height="120" fill="none" stroke="#ddd8cc" stroke-width="1"/>
+            <rect x="60" y="76" width="120" height="48" rx="7" fill="#5b9fd6"/>
+            <rect x="52" y="62" width="136" height="76" fill="none" stroke="#c8524f" stroke-width="1.8"/>
+            <text x="52" y="58" font-size="9.5" fill="#c8524f">0.92</text>
+            <rect x="66" y="70" width="132" height="72" fill="none" stroke="#c8862f" stroke-width="1.8"/>
+            <text x="200" y="66" font-size="9.5" fill="#c8862f">0.71</text>
+            <rect x="44" y="68" width="126" height="74" fill="none" stroke="#8a6fc0" stroke-width="1.8"/>
+            <text x="30" y="148" font-size="9.5" fill="#8a6fc0">0.55</text>
+
+            <line x1="248" y1="94" x2="292" y2="94" stroke="#9a958a" stroke-width="1.5" marker-end="url(#arrownms)"/>
+            <defs><marker id="arrownms" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#9a958a"/></marker></defs>
+            <text x="270" y="84" text-anchor="middle" font-size="10" fill="#61666d">NMS</text>
+
+            <text x="430" y="22" text-anchor="middle" font-size="12" font-weight="600" fill="#23262b">After NMS</text>
+            <rect x="310" y="34" width="200" height="120" fill="none" stroke="#ddd8cc" stroke-width="1"/>
+            <rect x="340" y="76" width="120" height="48" rx="7" fill="#5b9fd6"/>
+            <rect x="332" y="62" width="136" height="76" fill="none" stroke="#2f7d56" stroke-width="2.2"/>
+            <text x="332" y="58" font-size="9.5" fill="#2f7d56" font-weight="600">0.92 kept</text>
+
+            <text x="280" y="188" text-anchor="middle" font-size="10.5" fill="#61666d">keep the highest-confidence box, drop the rest that overlap it too much</text>
+          </svg>
+          <p class="diagram-caption">One car, one box — instead of four overlapping guesses.</p>
+        </div>
+
+        <div class="callout">
+          <b>Code:</b> <code>results = model(frame, conf=0.5, iou=0.45)</code> — <code>iou=0.45</code> is the NMS threshold; suppression runs automatically.
+        </div>
+
+        <div class="subhead" style="margin-top:18px; color:var(--green);">Topic 2 complete ✓</div>
+        <p class="pending-note">Bounding boxes, confidence scores, IoU, and NMS — all covered. Next up: YOLO, conceptually.</p>
       </div>
-      <div class="term">
-        <div class="name">YOLO</div>
-        <div class="def">"You Only Look Once" — a model that looks at one image and instantly returns every object it found, with boxes. You use a version someone already trained; you don't train it yourself.</div>
+    </details>
+
+    <details class="topic-card" open>
+      <summary>
+        <div class="left"><span class="num">3</span><span class="title">YOLO, conceptually</span></div>
+        <span class="badge pending">Not yet</span>
+        <span class="chev">▸</span>
+      </summary>
+      <div class="topic-body">
+        <p class="pending-note">How YOLO turns an image into a list of boxes + labels — not covered yet.</p>
       </div>
-      <div class="term">
-        <div class="name">Fuzzy logic</div>
-        <div class="def">A way of making decisions using words like "low," "medium," "high" instead of exact numbers — closer to how humans actually reason.</div>
+    </details>
+
+    <details class="topic-card">
+      <summary>
+        <div class="left"><span class="num">4</span><span class="title">Fuzzy logic</span></div>
+        <span class="badge pending">Not yet</span>
+        <span class="chev">▸</span>
+      </summary>
+      <div class="topic-body">
+        <p class="body-text" style="margin-top:6px;">A preview of the idea, ahead of the full lesson: fuzzy logic makes decisions using words like "low," "medium," "high" instead of hard number cutoffs — closer to how humans actually reason. A lane can be a <i>little</i> busy and a <i>little</i> empty at the same time, and the decision blends smoothly instead of picking just one category.</p>
+        <div class="diagram-box">
+          <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; font-family:'Inter',sans-serif;">
+            <line x1="40" y1="170" x2="600" y2="170" stroke="#ddd8cc" stroke-width="1.2"/>
+            <line x1="40" y1="170" x2="40" y2="20" stroke="#ddd8cc" stroke-width="1.2"/>
+            <text x="320" y="196" text-anchor="middle" font-size="11.5" fill="#61666d">Number of cars waiting in the lane →</text>
+
+            <polygon points="40,170 40,40 180,170" fill="#c8524f" fill-opacity="0.12" stroke="#c8524f" stroke-width="1.5"/>
+            <polygon points="120,170 320,40 520,170" fill="#c8862f" fill-opacity="0.12" stroke="#c8862f" stroke-width="1.5"/>
+            <polygon points="460,170 600,40 600,170" fill="#2f7d56" fill-opacity="0.12" stroke="#2f7d56" stroke-width="1.5"/>
+
+            <text x="80" y="190" text-anchor="middle" font-size="11" fill="#c8524f" font-weight="600">Low</text>
+            <text x="320" y="190" text-anchor="middle" font-size="11" fill="#c8862f" font-weight="600">Medium</text>
+            <text x="560" y="190" text-anchor="middle" font-size="11" fill="#2f7d56" font-weight="600">High</text>
+
+            <line x1="260" y1="20" x2="260" y2="170" stroke="#23262b" stroke-width="1.2" stroke-dasharray="4,3"/>
+            <text x="266" y="30" font-size="10.5" fill="#23262b">example: 7 cars</text>
+          </svg>
+          <p class="diagram-caption">At 7 cars, the lane is mostly "medium" but a bit "low" too.</p>
+        </div>
+        <p class="pending-note">Full lesson — membership functions, IF-THEN rules, defuzzification — comes when we reach this topic in order.</p>
       </div>
-    </div>
+    </details>
 
-    <p class="body-text" style="margin-top:22px;">Here's the idea behind fuzzy logic, visually. Instead of a hard cutoff ("above 10 cars = busy"), a lane can be a <i>little</i> busy and a <i>little</i> empty at the same time, and the decision blends smoothly:</p>
+    <details class="topic-card">
+      <summary>
+        <div class="left"><span class="num">5</span><span class="title">Traffic basics</span></div>
+        <span class="badge pending">Not yet</span>
+        <span class="chev">▸</span>
+      </summary>
+      <div class="topic-body">
+        <p class="pending-note">Signal phases, cycle time, queue length — not covered yet.</p>
+      </div>
+    </details>
 
-    <div class="diagram-box">
-      <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; font-family:'Inter',sans-serif;">
-        <!-- axes -->
-        <line x1="40" y1="180" x2="600" y2="180" stroke="#ddd8cc" stroke-width="1.2"/>
-        <line x1="40" y1="180" x2="40" y2="20" stroke="#ddd8cc" stroke-width="1.2"/>
-        <text x="320" y="208" text-anchor="middle" font-size="12" fill="#61666d">Number of cars waiting in the lane →</text>
-
-        <!-- Low triangle -->
-        <polygon points="40,180 40,40 180,180" fill="#c8524f" fill-opacity="0.12" stroke="#c8524f" stroke-width="1.5"/>
-        <!-- Medium triangle -->
-        <polygon points="120,180 320,40 520,180" fill="#c8862f" fill-opacity="0.12" stroke="#c8862f" stroke-width="1.5"/>
-        <!-- High triangle -->
-        <polygon points="460,180 600,40 600,180" fill="#2f7d56" fill-opacity="0.12" stroke="#2f7d56" stroke-width="1.5"/>
-
-        <text x="80" y="200" text-anchor="middle" font-size="11.5" fill="#c8524f" font-weight="600">Low</text>
-        <text x="320" y="200" text-anchor="middle" font-size="11.5" fill="#c8862f" font-weight="600">Medium</text>
-        <text x="560" y="200" text-anchor="middle" font-size="11.5" fill="#2f7d56" font-weight="600">High</text>
-
-        <!-- example line -->
-        <line x1="260" y1="20" x2="260" y2="180" stroke="#23262b" stroke-width="1.2" stroke-dasharray="4,3"/>
-        <text x="266" y="30" font-size="11" fill="#23262b">example: 7 cars</text>
-      </svg>
-      <p class="diagram-caption">At 7 cars, the lane is mostly "medium" but a bit "low" too — fuzzy logic blends both instead of picking just one.</p>
-    </div>
-  </section>
+    <details class="topic-card">
+      <summary>
+        <div class="left"><span class="num">6</span><span class="title">Python refresher</span></div>
+        <span class="badge pending">Not yet</span>
+        <span class="chev">▸</span>
+      </summary>
+      <div class="topic-body">
+        <p class="pending-note">Functions, classes, reading files — not covered yet.</p>
+      </div>
+    </details>
+  </div>
 
   <div class="divider"></div>
 
-  <section id="stop2">
-    <h2>Stop 2 — Setting up the toolbox</h2>
-    <p class="section-sub">What each tool is actually for</p>
-    <p class="body-text">Before any AI happens, your computer needs the right tools installed. Think of this like laying out ingredients before cooking — nothing clever yet, just getting ready.</p>
-    <ul class="simple">
-      <li><b>Python 3.10+</b> — the language everything is written in.</li>
-      <li><b>OpenCV (opencv-python)</b> — lets your code open, read, and draw on video frames.</li>
-      <li><b>Ultralytics (YOLOv8)</b> — gives you the pretrained vehicle-detection model, ready to use.</li>
-      <li><b>NumPy</b> — handles the number-crunching underneath OpenCV and YOLO.</li>
-    </ul>
-    <div class="callout">
-      <b>Simple check it worked:</b> if <code>import cv2</code> and <code>from ultralytics import YOLO</code> both run with no red error text, your toolbox is ready.
-    </div>
-  </section>
+  <!-- SETUP -->
+  <div class="big-section" id="setup">
+    <p class="eyebrow">Stops 2–3</p>
+    <h2>Setup &amp; project</h2>
+    <p class="desc">Getting your computer and repo ready</p>
+
+    <details class="topic-card">
+      <summary>
+        <div class="left"><span class="num">A</span><span class="title">The toolbox</span></div>
+        <span class="badge covered">Covered</span>
+        <span class="chev">▸</span>
+      </summary>
+      <div class="topic-body">
+        <p class="body-text" style="margin-top:6px;">Before any AI happens, your computer needs the right tools installed — like laying out ingredients before cooking. Nothing clever yet, just getting ready.</p>
+        <ul class="simple">
+          <li><b>Python 3.10+</b> — the language everything is written in.</li>
+          <li><b>OpenCV (opencv-python)</b> — lets your code open, read, and draw on video frames.</li>
+          <li><b>Ultralytics (YOLOv8)</b> — gives you the pretrained vehicle-detection model, ready to use.</li>
+          <li><b>NumPy</b> — handles the number-crunching underneath OpenCV and YOLO.</li>
+        </ul>
+        <div class="callout">
+          <b>Simple check it worked:</b> if <code>import cv2</code> and <code>from ultralytics import YOLO</code> both run with no red error text, your toolbox is ready.
+        </div>
+      </div>
+    </details>
+
+    <details class="topic-card">
+      <summary>
+        <div class="left"><span class="num">B</span><span class="title">Project folder &amp; GitHub</span></div>
+        <span class="badge covered">Covered</span>
+        <span class="chev">▸</span>
+      </summary>
+      <div class="topic-body">
+        <p class="body-text" style="margin-top:6px;">A GitHub repo backs up your work and keeps a history of every step you finish — useful for showing progress later.</p>
+        <div class="diagram-box">
+          <svg viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; font-family:'Inter',sans-serif;">
+            <text x="10" y="22" font-size="12.5" font-weight="600" fill="#23262b">itscs-traffic-signal/</text>
+            <g font-size="12" fill="#61666d">
+              <text x="26" y="46">├── README.md</text>
+              <text x="26" y="66">├── requirements.txt</text>
+              <text x="26" y="86">├── .gitignore</text>
+              <text x="26" y="106">├── data/ <tspan fill="#9a958a" font-size="10.5">— test videos, kept out of git</tspan></text>
+              <text x="26" y="126">├── docs/ <tspan fill="#9a958a" font-size="10.5">— notes &amp; roadmap live here</tspan></text>
+              <text x="26" y="146">└── src/ <tspan fill="#9a958a" font-size="10.5">— all your Python code</tspan></text>
+              <text x="46" y="166">├── detect.py, density.py</text>
+              <text x="46" y="184">└── fuzzy_logic.py, signal_controller.py, dashboard.py</text>
+            </g>
+          </svg>
+          <p class="diagram-caption">The shape of the project folder.</p>
+        </div>
+        <p class="body-text">Order that matters: <b>.gitignore before your first commit</b>, so the virtual environment (<code>venv/</code>) and video files never get pushed to GitHub by accident.</p>
+        <div class="callout">
+          <b>Habit to build:</b> commit every time you finish a checklist item on your roadmap tracker. Small, frequent commits with clear messages beat one giant commit at the end.
+        </div>
+      </div>
+    </details>
+  </div>
 
   <div class="divider"></div>
 
-  <section id="repo">
-    <h2>Project folder &amp; GitHub</h2>
-    <p class="section-sub">Giving the project a real home, and a backup</p>
-    <p class="body-text">A GitHub repo does two things: it backs up your work so you never lose it, and it gives you a history of every step you've finished — useful for showing your progress later.</p>
-
-    <div class="diagram-box">
-      <svg viewBox="0 0 600 210" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; font-family:'Inter',sans-serif;">
-        <text x="10" y="24" font-size="13" font-weight="600" fill="#23262b">itscs-traffic-signal/</text>
-        <g font-size="12.5" fill="#61666d">
-          <text x="26" y="50">├── README.md</text>
-          <text x="26" y="72">├── requirements.txt</text>
-          <text x="26" y="94">├── .gitignore</text>
-          <text x="26" y="116">├── data/ <tspan fill="#9a958a" font-size="11">— test videos, kept out of git</tspan></text>
-          <text x="26" y="138">├── docs/ <tspan fill="#9a958a" font-size="11">— roadmap &amp; notes exports</tspan></text>
-          <text x="26" y="160">└── src/ <tspan fill="#9a958a" font-size="11">— all your Python code</tspan></text>
-          <text x="46" y="182">├── detect.py, density.py</text>
-          <text x="46" y="200">└── fuzzy_logic.py, signal_controller.py, dashboard.py</text>
-        </g>
-      </svg>
-      <p class="diagram-caption">The shape of the project folder — empty at first, filled in as you complete each stop.</p>
-    </div>
-
-    <p class="body-text">Order that matters: <b>.gitignore before your first commit</b>, so the virtual environment (<code>venv/</code>) and video files never get pushed to GitHub by accident — they're big and don't belong in version control.</p>
-    <div class="callout">
-      <b>Habit to build:</b> commit every time you finish a checklist item on your roadmap tracker. Small, frequent commits with clear messages ("Add vehicle detection for single lane") are far more useful later than one giant commit at the end.
-    </div>
-  </section>
-
-  <div class="divider"></div>
-
-  <section id="doubts">
-    <h2>Doubts &amp; Answers</h2>
-    <p class="section-sub">Every question I've asked, answered and kept here for later</p>
+  <!-- DOUBTS -->
+  <div class="big-section" id="doubts">
+    <p class="eyebrow">Always growing</p>
+    <h2>Doubts &amp; answers</h2>
+    <p class="desc">Every question you've asked, answered and kept here for later</p>
     <div class="empty">No doubts logged yet — ask anything, and it'll show up here.</div>
-  </section>
+  </div>
 
   <footer>Living notebook — updated as the project moves forward.</footer>
 </div>
