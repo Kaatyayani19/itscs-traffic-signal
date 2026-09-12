@@ -304,12 +304,28 @@ const state = {}; // id -> array of booleans
 
 function taskKey(pid, idx){ return `itscs:${pid}:${idx}`; }
 
+// Use Claude's window.storage when available (inside claude.ai);
+// otherwise fall back to plain browser localStorage (Live Server, file://, etc.)
+const hasClaudeStorage = typeof window.storage !== 'undefined' && window.storage;
+const store = {
+  async get(key){
+    if(hasClaudeStorage){ return await window.storage.get(key); }
+    const v = localStorage.getItem(key);
+    return v === null ? null : { key, value: v };
+  },
+  async set(key, value){
+    if(hasClaudeStorage){ return await window.storage.set(key, value); }
+    localStorage.setItem(key, value);
+    return { key, value };
+  }
+};
+
 async function loadState(){
   for(const p of PHASES){
     state[p.id] = new Array(p.tasks.length).fill(false);
     for(let i=0;i<p.tasks.length;i++){
       try{
-        const res = await window.storage.get(taskKey(p.id,i));
+        const res = await store.get(taskKey(p.id,i));
         if(res && res.value === 'true') state[p.id][i] = true;
       }catch(e){ /* key not set yet, leave false */ }
     }
@@ -396,7 +412,7 @@ function render(){
       cb.addEventListener('change', async () => {
         state[p.id][i] = cb.checked;
         row.classList.toggle('done', cb.checked);
-        try{ await window.storage.set(taskKey(p.id,i), String(cb.checked)); }
+        try{ await store.set(taskKey(p.id,i), String(cb.checked)); }
         catch(e){ console.error('save failed', e); }
         marker.className = 'marker dot-' + phaseStatus(p);
         updateProgress();
