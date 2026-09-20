@@ -442,45 +442,158 @@
       </div>
     </details>
 
-    <details class="topic-card" open>
+    <details class="topic-card">
       <summary>
         <div class="left"><span class="num">3</span><span class="title">YOLO, conceptually</span></div>
-        <span class="badge pending">Not yet</span>
+        <span class="badge covered">Covered</span>
         <span class="chev">▸</span>
       </summary>
       <div class="topic-body">
-        <p class="pending-note">How YOLO turns an image into a list of boxes + labels — not covered yet.</p>
+
+        <div class="subhead">How YOLO reads an image — covered</div>
+        <p class="body-text">Older detection methods slid a small window across the image again and again, checking "is there an object here?" at every position — slow, since the image gets scanned piece by piece, many times over. YOLO looks at the whole image once, divides it into a grid, and for every cell predicts — in that single pass — whether an object's center falls there, what box would contain it, what class it is, and how confident it is. Hence the name: You Only Look Once.</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 620 260" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; font-family:'Inter',sans-serif;">
+            <text x="130" y="22" text-anchor="middle" font-size="12" font-weight="600" fill="#23262b">Image in</text>
+            <rect x="30" y="34" width="200" height="150" fill="none" stroke="#ddd8cc" stroke-width="1"/>
+            <line x1="97" y1="34" x2="97" y2="184" stroke="#ddd8cc" stroke-width="0.6"/>
+            <line x1="163" y1="34" x2="163" y2="184" stroke="#ddd8cc" stroke-width="0.6"/>
+            <line x1="30" y1="84" x2="230" y2="84" stroke="#ddd8cc" stroke-width="0.6"/>
+            <line x1="30" y1="134" x2="230" y2="134" stroke="#ddd8cc" stroke-width="0.6"/>
+            <rect x="50" y="76" width="105" height="48" rx="5" fill="#5b9fd6"/>
+            <text x="130" y="200" text-anchor="middle" font-size="10.5" fill="#61666d">grid over the image</text>
+
+            <line x1="255" y1="105" x2="305" y2="105" stroke="#9a958a" stroke-width="1.5" marker-end="url(#arrowy)"/>
+            <defs><marker id="arrowy" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#9a958a"/></marker></defs>
+
+            <rect x="315" y="65" width="120" height="80" rx="9" fill="#f1eefb" stroke="#7f77dd" stroke-width="1.3"/>
+            <text x="375" y="98" text-anchor="middle" font-size="12" font-weight="600" fill="#23262b">YOLO</text>
+            <text x="375" y="116" text-anchor="middle" font-size="10" fill="#61666d">one pass, whole image</text>
+
+            <line x1="435" y1="105" x2="475" y2="105" stroke="#9a958a" stroke-width="1.5" marker-end="url(#arrowy)"/>
+
+            <rect x="485" y="48" width="110" height="115" rx="8" fill="#e1f5ee" stroke="#1d9e75" stroke-width="1.3"/>
+            <text x="540" y="68" text-anchor="middle" font-size="11.5" font-weight="600" fill="#23262b">Output</text>
+            <text x="540" y="88" text-anchor="middle" font-size="10" fill="#61666d">car, 0.94</text>
+            <text x="540" y="106" text-anchor="middle" font-size="10" fill="#61666d">bus, 0.88</text>
+            <text x="540" y="124" text-anchor="middle" font-size="10" fill="#61666d">car, 0.71</text>
+            <text x="540" y="142" text-anchor="middle" font-size="10" fill="#61666d">...</text>
+            <text x="300" y="238" text-anchor="middle" font-size="10.5" fill="#61666d">"You Only Look Once" — the whole image read in a single pass</text>
+          </svg>
+          <p class="diagram-caption">No sliding window, no multiple scans — one look, one output.</p>
+        </div>
+
+        <div class="callout">
+          <b>Code, start to finish:</b><br>
+          <code>from ultralytics import YOLO</code><br>
+          <code>model = YOLO("yolov8n.pt")</code> — load the pretrained model, once<br>
+          <code>results = model(frame, conf=0.5)</code> — run it on one frame
+        </div>
+        <p class="body-text">The confidence filtering and NMS from Topic 2 happen automatically inside this one call — you never touch the grid or the internals. <code>results</code> is your clean list of boxes, ready for counting in Stop 5.</p>
+
+        <div class="subhead" style="margin-top:18px; color:var(--green);">Topic 3 complete ✓</div>
+        <p class="pending-note">Next up: fuzzy logic.</p>
       </div>
     </details>
 
-    <details class="topic-card">
+    <details class="topic-card" open>
       <summary>
         <div class="left"><span class="num">4</span><span class="title">Fuzzy logic</span></div>
-        <span class="badge pending">Not yet</span>
+        <span class="badge progress">In progress</span>
         <span class="chev">▸</span>
       </summary>
       <div class="topic-body">
-        <p class="body-text" style="margin-top:6px;">A preview of the idea, ahead of the full lesson: fuzzy logic makes decisions using words like "low," "medium," "high" instead of hard number cutoffs — closer to how humans actually reason. A lane can be a <i>little</i> busy and a <i>little</i> empty at the same time, and the decision blends smoothly instead of picking just one category.</p>
+
+        <div class="subhead">The core idea, from scratch — covered</div>
+        <p class="body-text">A normal computer thinks like a light switch — OFF or ON, nothing in between. Ask it "is it raining?" and it's forced into a clean Yes or No, even when the truth is "just drizzling a little," which is really neither. Fuzzy logic thinks like a dimmer switch instead — the dial can sit anywhere between off and full, so the answer can be "a little," "kind of," "mostly." That's the entire heart of fuzzy logic: letting the answer be a matter of degree instead of forcing yes-or-no. Everything else below is just the machinery for turning that idea into something a computer can compute with.</p>
+
         <div class="diagram-box">
-          <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; font-family:'Inter',sans-serif;">
-            <line x1="40" y1="170" x2="600" y2="170" stroke="#ddd8cc" stroke-width="1.2"/>
-            <line x1="40" y1="170" x2="40" y2="20" stroke="#ddd8cc" stroke-width="1.2"/>
-            <text x="320" y="196" text-anchor="middle" font-size="11.5" fill="#61666d">Number of cars waiting in the lane →</text>
+          <svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; font-family:'Inter',sans-serif;">
+            <text x="150" y="22" text-anchor="middle" font-size="12" font-weight="600" fill="#23262b">Normal thinking</text>
+            <rect x="110" y="36" width="80" height="110" rx="12" fill="none" stroke="#ddd8cc" stroke-width="1.3"/>
+            <circle cx="150" cy="68" r="17" fill="#c8524f"/>
+            <text x="150" y="72" text-anchor="middle" font-size="10" fill="#fff" font-weight="700">OFF</text>
+            <circle cx="150" cy="112" r="17" fill="none" stroke="#ddd8cc" stroke-width="1"/>
+            <text x="150" y="116" text-anchor="middle" font-size="10" fill="#61666d">ON</text>
+            <text x="150" y="175" text-anchor="middle" font-size="10.5" fill="#61666d">"Raining?" — Yes or No</text>
 
-            <polygon points="40,170 40,40 180,170" fill="#c8524f" fill-opacity="0.12" stroke="#c8524f" stroke-width="1.5"/>
-            <polygon points="120,170 320,40 520,170" fill="#c8862f" fill-opacity="0.12" stroke="#c8862f" stroke-width="1.5"/>
-            <polygon points="460,170 600,40 600,170" fill="#2f7d56" fill-opacity="0.12" stroke="#2f7d56" stroke-width="1.5"/>
-
-            <text x="80" y="190" text-anchor="middle" font-size="11" fill="#c8524f" font-weight="600">Low</text>
-            <text x="320" y="190" text-anchor="middle" font-size="11" fill="#c8862f" font-weight="600">Medium</text>
-            <text x="560" y="190" text-anchor="middle" font-size="11" fill="#2f7d56" font-weight="600">High</text>
-
-            <line x1="260" y1="20" x2="260" y2="170" stroke="#23262b" stroke-width="1.2" stroke-dasharray="4,3"/>
-            <text x="266" y="30" font-size="10.5" fill="#23262b">example: 7 cars</text>
+            <text x="450" y="22" text-anchor="middle" font-size="12" font-weight="600" fill="#23262b">Fuzzy thinking</text>
+            <rect x="380" y="58" width="140" height="22" rx="11" fill="none" stroke="#ddd8cc" stroke-width="1.3"/>
+            <rect x="380" y="58" width="90" height="22" rx="11" fill="#c8862f" fill-opacity="0.5"/>
+            <circle cx="470" cy="69" r="13" fill="#fff" stroke="#c8862f" stroke-width="1.5"/>
+            <text x="450" y="175" text-anchor="middle" font-size="10.5" fill="#61666d">"Raining?" — a little, mostly</text>
           </svg>
-          <p class="diagram-caption">At 7 cars, the lane is mostly "medium" but a bit "low" too.</p>
+          <p class="diagram-caption">Dial can sit anywhere in between — that one shift is the whole idea.</p>
         </div>
-        <p class="pending-note">Full lesson — membership functions, IF-THEN rules, defuzzification — comes when we reach this topic in order.</p>
+
+        <div class="callout">
+          <b>Do I need to learn this deeply?</b> Yes, but practically, not mathematically — you write this as real code in Stop 6, it's the actual brain of the project. No calculus needed; you need to know what each piece does and be able to adapt a working code pattern.
+        </div>
+
+        <div class="subhead" style="margin-top:22px;">Membership functions — covered</div>
+        <p class="body-text">A membership function scores how much an input belongs to a category, from 0 (not at all) to 1 (completely) — and crucially, one input gets scored against <i>every</i> category at once, and the scores don't need to add up to 1. 7 cars scores 0.3 "low" <i>and</i> 0.65 "medium" <i>and</i> 0 "high" — three separate answers, not one split three ways.</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; font-family:'Inter',sans-serif;">
+            <line x1="60" y1="200" x2="560" y2="200" stroke="#ddd8cc" stroke-width="1.2"/>
+            <line x1="60" y1="200" x2="60" y2="30" stroke="#ddd8cc" stroke-width="1.2"/>
+            <text x="40" y="35" font-size="10" fill="#61666d">1.0</text>
+            <text x="40" y="118" font-size="10" fill="#61666d">0.5</text>
+            <text x="40" y="203" font-size="10" fill="#61666d">0</text>
+            <text x="300" y="222" text-anchor="middle" font-size="10.5" fill="#61666d">number of cars waiting →</text>
+
+            <polygon points="60,200 60,45 200,200" fill="#c8524f" fill-opacity="0.12" stroke="#c8524f" stroke-width="1.4"/>
+            <polygon points="135,200 300,45 465,200" fill="#c8862f" fill-opacity="0.12" stroke="#c8862f" stroke-width="1.4"/>
+            <polygon points="400,200 540,45 540,200" fill="#2f7d56" fill-opacity="0.12" stroke="#2f7d56" stroke-width="1.4"/>
+
+            <line x1="252" y1="30" x2="252" y2="200" stroke="#23262b" stroke-width="1.1" stroke-dasharray="4,3"/>
+            <text x="252" y="20" text-anchor="middle" font-size="10.5" fill="#23262b" font-weight="600">7 cars</text>
+
+            <circle cx="252" cy="166" r="3.5" fill="#c8524f"/>
+            <text x="70" y="160" font-size="10" fill="#c8524f" font-weight="600">0.3 low</text>
+            <circle cx="252" cy="92" r="3.5" fill="#c8862f"/>
+            <text x="70" y="86" font-size="10" fill="#c8862f" font-weight="600">0.65 medium</text>
+          </svg>
+          <p class="diagram-caption">One input, three scores, all at once.</p>
+        </div>
+
+        <div class="callout">
+          <b>Code:</b> <code>import skfuzzy as fuzz</code> then <code>low = fuzz.trimf(x, [0, 0, 10])</code> — three points: where it starts at 0, peaks at 1, drops back to 0.
+        </div>
+
+        <div class="subhead" style="margin-top:22px;">IF-THEN rules — covered</div>
+        <p class="body-text">Just common sense, written down: "IF the lane is busy, THEN give it more green time." One rule per category — low→short, medium→medium, high→long. The clever part: a rule doesn't switch fully on or off, it fires by degree. 7 cars scored 0.3 low and 0.65 medium, so the "low" rule fires 30%, the "medium" rule fires 65%, and both pull on the final answer weighted by how strongly they fired.</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; font-family:'Inter',sans-serif;">
+            <rect x="30" y="30" width="160" height="55" rx="9" fill="#fdf1ec" stroke="#c8524f" stroke-width="1.2"/>
+            <text x="110" y="52" text-anchor="middle" font-size="10.5" font-weight="600" fill="#23262b">IF low</text>
+            <text x="110" y="70" text-anchor="middle" font-size="9.5" fill="#61666d">THEN short green</text>
+
+            <rect x="220" y="30" width="160" height="55" rx="9" fill="#fbf1e2" stroke="#c8862f" stroke-width="1.2"/>
+            <text x="300" y="52" text-anchor="middle" font-size="10.5" font-weight="600" fill="#23262b">IF medium</text>
+            <text x="300" y="70" text-anchor="middle" font-size="9.5" fill="#61666d">THEN medium green</text>
+
+            <rect x="410" y="30" width="160" height="55" rx="9" fill="#eefbf3" stroke="#2f7d56" stroke-width="1.2"/>
+            <text x="490" y="52" text-anchor="middle" font-size="10.5" font-weight="600" fill="#23262b">IF high</text>
+            <text x="490" y="70" text-anchor="middle" font-size="9.5" fill="#61666d">THEN long green</text>
+
+            <text x="300" y="120" text-anchor="middle" font-size="10.5" fill="#61666d">7 cars: rule 1 fires 30%, rule 2 fires 65%, rule 3 doesn't fire</text>
+            <line x1="110" y1="85" x2="270" y2="150" stroke="#c8524f" stroke-width="1" opacity="0.4"/>
+            <line x1="300" y1="85" x2="300" y2="150" stroke="#c8862f" stroke-width="2.5" opacity="0.85"/>
+            <rect x="215" y="150" width="170" height="36" rx="8" fill="none" stroke="#ddd8cc" stroke-width="1"/>
+            <text x="300" y="172" text-anchor="middle" font-size="9.5" fill="#61666d">both pull on the final decision</text>
+          </svg>
+          <p class="diagram-caption">Rules fire by degree, not all-or-nothing.</p>
+        </div>
+
+        <div class="callout">
+          <b>Code:</b> <code>rule1 = np.fmin(low, short_time)</code> — each rule's influence is capped by how strongly its condition matched.
+        </div>
+
+        <div class="subhead" style="margin-top:18px;">Coming next in this topic</div>
+        <p class="pending-note">Defuzzification — turning the blended rules into one final number of seconds — not covered yet.</p>
       </div>
     </details>
 
@@ -574,7 +687,15 @@
     <p class="eyebrow">Always growing</p>
     <h2>Doubts &amp; answers</h2>
     <p class="desc">Every question you've asked, answered and kept here for later</p>
-    <div class="empty">No doubts logged yet — ask anything, and it'll show up here.</div>
+    <div class="empty" style="display:none;"></div>
+    <div class="qa">
+      <div class="q">Do I actually have to learn the fuzzy logic "machinery" (membership functions, rules, defuzzification), or is it just background theory?</div>
+      <div class="a">You have to learn it, but only practically, not mathematically. You'll write all three pieces as real code in Stop 6 — it's the actual decision-making brain of the project, not optional background reading. No calculus or formal math needed; you just need to understand what each piece does and be able to copy/adapt a working code pattern for it.</div>
+    </div>
+    <div class="qa">
+      <div class="q">Does the confidence score mean how much of the object is visible in the box?</div>
+      <div class="a">No — it means how sure the model is that its guess is correct, not how complete the object looks. A box with 100% of a car in it can still get a low score if lighting or angle makes the model unsure, and a slightly cropped box can still score high if the model is confident it found a car there. It measures the model's certainty, not the object's completeness.</div>
+    </div>
   </div>
 
   <footer>Living notebook — updated as the project moves forward.</footer>
