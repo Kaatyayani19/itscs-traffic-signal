@@ -1,6 +1,6 @@
 import cv2
 
-video = cv2.VideoCapture("data/traffic.mp4")
+video = cv2.VideoCapture("data/traffic2.mp4")
 
 if not video.isOpened():
     print("Could not open video")
