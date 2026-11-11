@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ITSCS - High-Fidelity 3D Simulation with Real-Time Vehicle Controls</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+  :root {
+    --bg: #070b13;
+    --panel: #0d1527;
+    --card: #111c35;
+    --border: #1e2c4d;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+  #main-viewport {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    gap: 8px;
+    position: relative;
+  }
+  .header-bar {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header-bar h1 { font-size: 1.05rem; color: var(--accent); }
+  .controls-row { display: flex; gap: 8px; align-items: center; }
+  button {
+    background: #1e293b;
+    color: var(--text);
+    border: 1px solid #334155;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  button:hover { background: #334155; }
+  button.active { background: var(--accent); color: #020617; border-color: var(--accent); }
+  
+  .canvas-wrapper {
+    flex: 1;
+    position: relative;
+    background: #000;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  #webgl-canvas { width: 100%; height: 100%; display: block; }
+
+  /* Floating HUD for Signal & Phase (Left side of Viewport) */
+  .hud-phase-card {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: rgba(13, 21, 39, 0.9);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+    border-radius: 10px;
+    padding: 14px 18px;
+    min-width: 230px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    pointer-events: none;
+  }
+  .signal-housing {
+    width: 28px;
+    height: 72px;
+    background: #050811;
+    border: 2px solid #334155;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: center;
+    padding: 3px 0;
+  }
+  .aspect { width: 16px; height: 16px; border-radius: 50%; background: #1e293b; transition: 0.3s; }
+  .aspect.red.on { background: var(--red); box-shadow: 0 0 12px var(--red); }
+  .aspect.yellow.on { background: var(--amber); box-shadow: 0 0 12px var(--amber); }
+  .aspect.green.on { background: var(--green); box-shadow: 0 0 12px var(--green); }
+
+  .phase-info { display: flex; flex-direction: column; }
+  .phase-sub { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .phase-title { font-size: 1.05rem; font-weight: 700; color: var(--accent); margin: 2px 0; }
+  .phase-countdown-row { display: flex; align-items: baseline; gap: 6px; }
+  .phase-badge {
+    background: rgba(16,185,129,0.2);
+    color: #34d399;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
+  .phase-seconds { font-size: 1.4rem; font-weight: 800; color: #fff; }
+
+  /* Right Sidebar Telemetry & Hands-on Controls */
+  #sidebar {
+    width: 390px;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+  }
+  .sidebar-section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #38bdf8;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .sidebar-badge {
+    font-size: 0.65rem;
+    background: rgba(56,189,248,0.15);
+    color: #38bdf8;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid rgba(56,189,248,0.3);
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .cam-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .cam-box {
+    background: #060911;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    position: relative;
+    height: 95px;
+    overflow: hidden;
+  }
+  .cam-box canvas { width: 100%; height: 100%; display: block; }
+  .cam-tag {
+    position: absolute;
+    top: 4px; left: 5px;
+    background: rgba(0,0,0,0.7);
+    color: var(--accent);
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 0.58rem;
+    font-family: monospace;
+  }
+  .cam-count-tag {
+    position: absolute;
+    top: 4px; right: 5px;
+    background: rgba(0,0,0,0.7);
+    color: #34d399;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 0.58rem;
+    font-family: monospace;
+    font-weight: bold;
+  }
+
+  /* Manual Injection Controls in Sidebar */
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .slider-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.72rem;
+  }
+  .slider-row span:first-child { width: 110px; color: var(--muted); }
+  .slider-row input[type="range"] {
+    flex: 1;
+    margin: 0 8px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .slider-row .slider-val { width: 35px; text-align: right; font-weight: bold; color: #fff; }
+
+  .btn-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    margin-top: 4px;
+  }
+  .btn-inject {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #f1f5f9;
+    font-size: 0.72rem;
+    padding: 6px 4px;
+    text-align: center;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .btn-inject:hover { background: #334155; border-color: var(--accent); color: var(--accent); }
+
+  .burst-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .burst-select {
+    flex: 1;
+    background: #090e1a;
+    border: 1px solid var(--border);
+    color: #fff;
+    font-size: 0.72rem;
+    border-radius: 5px;
+    padding: 4px 6px;
+  }
+
+  #fuzzy-canvas { width: 100%; height: 50px; background: #060911; border-radius: 6px; border: 1px solid var(--border); }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .stat-item {
+    background: #080d19;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+  }
+  .stat-item .label { font-size: 0.65rem; color: var(--muted); }
+  .stat-item .val { font-size: 1.05rem; font-weight: 700; color: #fff; margin-top: 2px; }
+  .stat-item .val.green { color: #34d399; }
+</style>
+</head>
+<body>
+
+<div id="main-viewport">
+  <div class="header-bar">
+    <h1>🚦 ITSCS Open Intersection (Right Control Panel & Manual Spawner)</h1>
+    <div class="controls-row">
+      <button id="mode-btn" class="active" onclick="toggleMode()">MODE: ADAPTIVE (ITCS)</button>
+      <button onclick="resetSim()">Reset Sim</button>
+    </div>
+  </div>
+
+  <div class="canvas-wrapper">
+    <div id="webgl-canvas"></div>
+
+    <!-- Active Phase Floating HUD -->
+    <div class="hud-phase-card">
+      <div class="signal-housing">
+        <div class="aspect red" id="hud-red"></div>
+        <div class="aspect yellow" id="hud-yel"></div>
+        <div class="aspect green on" id="hud-grn"></div>
+      </div>
+      <div class="phase-info">
+        <span class="phase-sub">ACTIVE APPROACH</span>
+        <div class="phase-title" id="hud-approach">SOUTH (L1)</div>
+        <div class="phase-countdown-row">
+          <span class="phase-badge" id="hud-badge">GREEN</span>
+          <span class="phase-seconds" id="hud-time">24s</span>
+        </div>
+        <span style="font-size:0.65rem; color:var(--muted); margin-top:3px;">
+          Fuzzy Base: <span id="hud-base-time">24s</span> | Ext: <span id="hud-ext-time">+0.0s</span>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="sidebar">
+  <!-- 1. Hands-On Real-Time Controls Moved to Sidebar -->
+  <div class="card">
+    <div class="sidebar-section-title">
+      <span>🎮 Live Controls & Spawner</span>
+      <span class="sidebar-badge" id="fps-counter">60 FPS</span>
+    </div>
+    <div class="control-group">
+      <div class="slider-row">
+        <span>Vehicle Speed Scale</span>
+        <input type="range" id="speed-slider" min="0.5" max="3.5" step="0.1" value="1.6" oninput="updateSpeedMultiplier()">
+        <span class="slider-val" id="val-speed">1.6x</span>
+      </div>
+
+      <div style="font-size: 0.68rem; color: var(--muted); margin-top: 4px;">Inject Individual Vehicles:</div>
+      <div class="btn-grid-4">
+        <button class="btn-inject" onclick="spawnManual('S', 'car')">+ South</button>
+        <button class="btn-inject" onclick="spawnManual('E', 'car')">+ East</button>
+        <button class="btn-inject" onclick="spawnManual('N', 'car')">+ North</button>
+        <button class="btn-inject" onclick="spawnManual('W', 'car')">+ West</button>
+      </div>
+
+      <div style="font-size: 0.68rem; color: var(--muted); margin-top: 6px;">Inject Custom Queue Burst:</div>
+      <div class="burst-row">
+        <select id="burst-approach" class="burst-select">
+          <option value="S">South Approach (L1)</option>
+          <option value="E">East Approach (L2)</option>
+          <option value="N">North Approach (L3)</option>
+          <option value="W">West Approach (L4)</option>
+        </select>
+        <select id="burst-count" class="burst-select" style="width: 70px;">
+          <option value="3">3 Cars</option>
+          <option value="6">6 Cars</option>
+          <option value="10">10 Cars</option>
+          <option value="15">15 Cars</option>
+        </select>
+        <button class="btn-inject" style="padding: 4px 8px;" onclick="triggerCustomBurst()">Inject</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Gantry CCTV Feeds -->
+  <div class="card">
+    <div class="sidebar-section-title">
+      <span>● Overhead Gantry CCTV Feeds</span>
+      <span class="sidebar-badge">YOLOv8 Active</span>
+    </div>
+    <div class="cam-grid">
+      <div class="cam-box">
+        <span class="cam-tag">CAM 01 [N]</span>
+        <span class="cam-count-tag" id="tag-n">0 veh</span>
+        <canvas id="c-N"></canvas>
+      </div>
+      <div class="cam-box">
+        <span class="cam-tag">CAM 02 [E]</span>
+        <span class="cam-count-tag" id="tag-e">0 veh</span>
+        <canvas id="c-E"></canvas>
+      </div>
+      <div class="cam-box">
+        <span class="cam-tag">CAM 03 [S]</span>
+        <span class="cam-count-tag" id="tag-s">0 veh</span>
+        <canvas id="c-S"></canvas>
+      </div>
+      <div class="cam-box">
+        <span class="cam-tag">CAM 04 [W]</span>
+        <span class="cam-count-tag" id="tag-w">0 veh</span>
+        <canvas id="c-W"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Fuzzy Inference Defuzzification -->
+  <div class="card">
+    <div class="sidebar-section-title">
+      <span>🧠 Stop 6 Fuzzy Inference</span>
+      <span class="sidebar-badge">Centroid Defuzz</span>
+    </div>
+    <div style="font-size:0.75rem; display:flex; justify-content:space-between; margin-bottom:4px;">
+      <span style="color:var(--muted)">Active Sample Queue:</span>
+      <span style="font-weight:700; color:#fff;" id="fuzzy-queue-val">0 vehicles</span>
+    </div>
+    <canvas id="fuzzy-canvas"></canvas>
+    <div style="font-size:0.72rem; display:flex; justify-content:space-between; margin-top:5px;">
+      <span style="color:var(--muted)">Allocated Base Green:</span>
+      <span style="color:#38bdf8; font-weight:700;" id="fuzzy-calc-time">15 seconds</span>
+    </div>
+  </div>
+
+  <!-- 4. Actuated Headway Telemetry -->
+  <div class="card">
+    <div class="sidebar-section-title">
+      <span>Actuated Headway Telemetry</span>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-item">
+        <div class="label">Headway Gap</div>
+        <div class="val" id="tel-headway">0.0s</div>
+        <div style="font-size:0.6rem; color:var(--muted)">Cutoff: 3.0s</div>
+      </div>
+      <div class="stat-item">
+        <div class="label">Extensions Granted</div>
+        <div class="val green" id="tel-ext">0 (+0.0s)</div>
+        <div style="font-size:0.6rem; color:var(--muted)">+2.5s / arrival</div>
+      </div>
+      <div class="stat-item">
+        <div class="label">Total Cleared</div>
+        <div class="val" id="tel-cleared">0 cars</div>
+        <div style="font-size:0.6rem; color:var(--muted)">Passed Junction</div>
+      </div>
+      <div class="stat-item">
+        <div class="label">FSM Transition</div>
+        <div class="val" style="font-size:0.75rem; color:#38bdf8;" id="tel-event">Fuzzy Init</div>
+        <div style="font-size:0.6rem; color:var(--muted)">State Action</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// --- GLOBAL CONTROLS & MANUAL VEHICLE INJECTION ---
+let globalSpeedMultiplier = 1.6;
+
+function updateSpeedMultiplier() {
+  globalSpeedMultiplier = parseFloat(document.getElementById('speed-slider').value);
+  document.getElementById('val-speed').textContent = globalSpeedMultiplier.toFixed(1) + 'x';
+}
+
+function spawnManual(approach, type = 'car') {
+  spawnVehicle(approach, type);
+}
+
+function triggerCustomBurst() {
+  const approach = document.getElementById('burst-approach').value;
+  const count = parseInt(document.getElementById('burst-count').value);
+  for (let i = 0; i < count; i++) {
+    const types = ['car', 'car', 'truck', 'bus'];
+    const chosenType = types[Math.floor(Math.random() * types.length)];
+    setTimeout(() => spawnVehicle(approach, chosenType), i * 380);
+  }
+}
+
+// --- STOP 6 FUZZY LOGIC CALCULATION ---
+function fuzzyCalculateGreen(count) {
+  const bounded = Math.max(0, Math.min(count, 20));
+  if (bounded <= 2) return 15;
+  if (bounded <= 6) return Math.round(15 + (bounded - 2) * (24 - 15) / 4);
+  if (bounded <= 12) return Math.round(24 + (bounded - 6) * (33 - 24) / 6);
+  return Math.round(33 + (bounded - 12) * (53 - 33) / 8);
+}
+
+// --- STOP 7 ACTUATED STATE MACHINE ---
+class AdaptiveSignalFSM {
+  constructor() {
+    this.phases = ['S', 'E', 'N', 'W'];
+    this.activeIdx = 0;
+    this.state = 'GREEN';
+    this.timer = 15;
+    this.allocatedDuration = 15;
+    this.lastVehicleSeen = 0;
+    this.maxGreen = 60;
+    this.extensionStep = 2.5;
+    this.maxGap = 3.0;
+    this.yellowDuration = 4.0;
+    this.extensions = 0;
+    this.lastEvent = "Fuzzy Init";
+    this.isAdaptive = true;
+    this.clearedCars = 0;
+  }
+
+  getActiveApproach() { return this.phases[this.activeIdx]; }
+
+  initPhase(vehicleCount) {
+    if (this.isAdaptive) {
+      this.allocatedDuration = fuzzyCalculateGreen(vehicleCount);
+      this.lastEvent = `Fuzzy Alloc (${this.allocatedDuration}s)`;
+    } else {
+      this.allocatedDuration = 30;
+      this.lastEvent = "Fixed 30s";
+    }
+    this.timer = this.allocatedDuration;
+    this.lastVehicleSeen = 0;
+    this.extensions = 0;
+    this.state = 'GREEN';
+  }
+
+  registerArrival() {
+    if (this.state !== 'GREEN' || !this.isAdaptive) return;
+    this.lastVehicleSeen = 0;
+    if (this.timer < 12 && (this.allocatedDuration + this.extensionStep <= this.maxGreen)) {
+      this.timer += this.extensionStep;
+      this.allocatedDuration += this.extensionStep;
+      this.extensions++;
+      this.lastEvent = `+${this.extensionStep}s Extension`;
+    }
+  }
+
+  update(dt, activeQueue) {
+    this.timer -= dt;
+    this.lastVehicleSeen += dt;
+
+    if (this.state === 'GREEN') {
+      const gapOut = this.isAdaptive && (this.lastVehicleSeen >= this.maxGap) && (this.timer <= this.allocatedDuration - 6) && (activeQueue === 0);
+      const maxOut = this.timer <= 0;
+
+      if (gapOut || maxOut) {
+        this.state = 'YELLOW';
+        this.timer = this.yellowDuration;
+        this.lastEvent = gapOut ? "Gap-Out (Saved)" : "Timer Max-Out";
+      }
+    } else if (this.state === 'YELLOW') {
+      if (this.timer <= 0) {
+        this.activeIdx = (this.activeIdx + 1) % 4;
+        this.initPhase(activeQueue);
+      }
+    }
+  }
+}
+
+const fsm = new AdaptiveSignalFSM();
+
+// --- THREE.JS SCENE SETUP ---
+const container = document.getElementById('webgl-canvas');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x060913);
+scene.fog = new THREE.FogExp2(0x060913, 0.003);
+
+const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 1, 1000);
+camera.position.set(-150, 160, 180);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(container.clientWidth, container.clientHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+controls.maxPolarAngle = Math.PI / 2.15;
+controls.target.set(0, 0, 0);
+
+// Lighting
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0x111c30, 0.6);
+scene.add(hemiLight);
+
+const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+dirLight.position.set(100, 220, 100);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.width = 2048;
+dirLight.shadow.mapSize.height = 2048;
+scene.add(dirLight);
+
+// --- ROAD INFRASTRUCTURE & FULL CROSSINGS ---
+const roadWidth = 56;
+const roadMat = new THREE.MeshStandardMaterial({ color: 0x151d2c, roughness: 0.75 });
+
+// Ground Plane
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(600, 600),
+  new THREE.MeshStandardMaterial({ color: 0x070c17, roughness: 0.9 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Cross Roads (Completely Open Center)
+const roadNS = new THREE.Mesh(new THREE.PlaneGeometry(roadWidth, 600), roadMat);
+roadNS.rotation.x = -Math.PI / 2;
+roadNS.position.y = 0.05;
+roadNS.receiveShadow = true;
+scene.add(roadNS);
+
+const roadEW = new THREE.Mesh(new THREE.PlaneGeometry(600, roadWidth), roadMat);
+roadEW.rotation.x = -Math.PI / 2;
+roadEW.position.y = 0.06;
+roadEW.receiveShadow = true;
+scene.add(roadEW);
+
+// Median Strips
+function createMedian(length, x, z, rotY) {
+  const m = new THREE.Mesh(
+    new THREE.BoxGeometry(2.0, 1.0, length),
+    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 })
+  );
+  m.position.set(x, 0.5, z);
+  m.rotation.y = rotY;
+  m.receiveShadow = true;
+  scene.add(m);
+}
+createMedian(180, 0, 140, 0);          // South Median
+createMedian(180, 0, -140, 0);         // North Median
+createMedian(180, 140, 0, Math.PI / 2); // East Median
+createMedian(180, -140, 0, Math.PI / 2);// West Median
+
+// Full-Width Zebra Crossings (Spanning both inbound & outbound lanes)
+function createFullWidthZebra(x, z, rotY) {
+  const g = new THREE.Group();
+  for (let offset = -24; offset <= 24; offset += 3.5) {
+    if (Math.abs(offset) < 2) continue; // Gap for central median
+    const bar = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.6, 5),
+      new THREE.MeshBasicMaterial({ color: 0xffffff })
+    );
+    bar.rotation.x = -Math.PI / 2;
+    bar.position.set(offset, 0.08, 0);
+    g.add(bar);
+  }
+  g.position.set(x, 0, z);
+  g.rotation.y = rotY;
+  scene.add(g);
+}
+createFullWidthZebra(0, 42, 0);
+createFullWidthZebra(0, -42, 0);
+createFullWidthZebra(42, 0, Math.PI/2);
+createFullWidthZebra(-42, 0, Math.PI/2);
+
+// Inbound Stop Lines
+function createStopLine(x, z, rotY) {
+  const line = new THREE.Mesh(
+    new THREE.PlaneGeometry(24, 0.9),
+    new THREE.MeshBasicMaterial({ color: 0xf8fafc })
+  );
+  line.rotation.x = -Math.PI / 2;
+  line.rotation.z = rotY;
+  line.position.set(x, 0.09, z);
+  scene.add(line);
+}
+createStopLine(13, 46, 0);
+createStopLine(-13, -46, 0);
+createStopLine(46, -13, Math.PI/2);
+createStopLine(-46, 13, Math.PI/2);
+
+// --- DUAL TRAFFIC LIGHTS (CURBSIDE + OVERHEAD MAST-ARM) ---
+const signalFixtures = {};
+const directions = ['N', 'E', 'S', 'W'];
+const dirHeading = { N: Math.PI, E: -Math.PI / 2, S: 0, W: Math.PI / 2 };
+
+function makeTimerTexture(text) {
+  const cvs = document.createElement('canvas');
+  cvs.width = 128; cvs.height = 128;
+  const ctx = cvs.getContext('2d');
+  ctx.fillStyle = '#060911';
+  ctx.fillRect(0, 0, 128, 128);
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(4, 4, 120, 120);
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 74px monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, 64, 64);
+  return new THREE.CanvasTexture(cvs);
+}
+
+function buildApproachGantry(approach) {
+  const ang = dirHeading[approach];
+  const g = new THREE.Group();
+
+  // Curbside Post
+  const postGroup = new THREE.Group();
+  const pole = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.35, 0.4, 12, 16),
+    new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7 })
+  );
+  pole.position.y = 6;
+  postGroup.add(pole);
+
+  const boxV = new THREE.Mesh(
+    new THREE.BoxGeometry(1.6, 4.5, 1.2),
+    new THREE.MeshStandardMaterial({ color: 0x0a0f1d, roughness: 0.4 })
+  );
+  boxV.position.set(0, 8.5, 0);
+  postGroup.add(boxV);
+
+  const bulbR1 = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 16), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+  bulbR1.position.set(0, 9.8, -0.65);
+  const bulbY1 = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 16), new THREE.MeshBasicMaterial({ color: 0x222222 }));
+  bulbY1.position.set(0, 8.5, -0.65);
+  const bulbG1 = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 16), new THREE.MeshBasicMaterial({ color: 0x222222 }));
+  bulbG1.position.set(0, 7.2, -0.65);
+  postGroup.add(bulbR1, bulbY1, bulbG1);
+
+  postGroup.position.set(-1, 0, 0);
+  g.add(postGroup);
+
+  // Overhead Cantilever Gantry Mast Arm
+  const mastPole = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.45, 0.5, 18, 16),
+    new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7 })
+  );
+  mastPole.position.set(24, 9, 0);
+  g.add(mastPole);
+
+  const arm = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.35, 0.35, 20, 16),
+    new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7 })
+  );
+  arm.rotation.z = Math.PI / 2;
+  arm.position.set(14, 17.5, 0);
+  g.add(arm);
+
+  // Horizontal Signal Head with Countdown Display
+  const gantryHead = new THREE.Group();
+  gantryHead.position.set(12, 17.5, 0);
+
+  const timerMat = new THREE.MeshBasicMaterial({ map: makeTimerTexture("16") });
+  const timerBox = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.4, 0.8), timerMat);
+  timerBox.position.set(-3.2, 0, 0);
+  gantryHead.add(timerBox);
+
+  const casingH = new THREE.Mesh(
+    new THREE.BoxGeometry(6.5, 2.4, 0.8),
+    new THREE.MeshStandardMaterial({ color: 0x0a0f1d, roughness: 0.4 })
+  );
+  casingH.position.set(2.4, 0, 0);
+  gantryHead.add(casingH);
+
+  const bulbR2 = new THREE.Mesh(new THREE.SphereGeometry(0.6, 16, 16), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+  bulbR2.position.set(0.6, 0, -0.45);
+  const bulbY2 = new THREE.Mesh(new THREE.SphereGeometry(0.6, 16, 16), new THREE.MeshBasicMaterial({ color: 0x222222 }));
+  bulbY2.position.set(2.4, 0, -0.45);
+  const bulbG2 = new THREE.Mesh(new THREE.SphereGeometry(0.6, 16, 16), new THREE.MeshBasicMaterial({ color: 0x222222 }));
+  bulbG2.position.set(4.2, 0, -0.45);
+  gantryHead.add(bulbR2, bulbY2, bulbG2);
+
+  const camPod = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.8, 1.8), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
+  camPod.position.set(12, 16.5, -0.6);
+  g.add(camPod);
+
+  g.add(gantryHead);
+
+  const stopDist = 48;
+  g.position.x = Math.sin(ang) * stopDist;
+  g.position.z = Math.cos(ang) * stopDist;
+  g.rotation.y = ang;
+
+  scene.add(g);
+
+  return {
+    bulbR1, bulbY1, bulbG1,
+    bulbR2, bulbY2, bulbG2,
+    timerBox, timerMat
+  };
+}
+
+directions.forEach(dir => {
+  signalFixtures[dir] = buildApproachGantry(dir);
+});
+
+// --- HIGH-REALISM VEHICLE MESH BUILDER ---
+const carPalettes = [0x38bdf8, 0xef4444, 0x10b981, 0xf59e0b, 0xe2e8f0, 0x8b5cf6, 0x0284c7];
+
+function buildDetailedVehicle(type) {
+  const root = new THREE.Group();
+  const chassis = new THREE.Group();
+  root.add(chassis);
+
+  let length = 7.2, width = 3.5, height = 2.4;
+  let bodyColor = carPalettes[Math.floor(Math.random() * carPalettes.length)];
+
+  if (type === 'bus') {
+    length = 17.5; width = 4.2; height = 4.0; bodyColor = 0xf59e0b;
+  } else if (type === 'truck') {
+    length = 13.5; width = 4.1; height = 3.8; bodyColor = 0x64748b;
+  }
+
+  const paintMat = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.3, metalness: 0.3 });
+  const darkGlassMat = new THREE.MeshStandardMaterial({ color: 0x0a1120, roughness: 0.1, metalness: 0.85 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.8 });
+  const headlightMat = new THREE.MeshBasicMaterial({ color: 0xfffbeb });
+  const taillightMat = new THREE.MeshBasicMaterial({ color: 0xff1e1e });
+
+  // 1. Lower Body / Hull
+  const hull = new THREE.Mesh(new THREE.BoxGeometry(width, height * 0.48, length), paintMat);
+  hull.position.y = height * 0.42;
+  hull.castShadow = true;
+  chassis.add(hull);
+
+  // 2. Sculpted Cabin
+  if (type === 'bus') {
+    const busCabin = new THREE.Mesh(new THREE.BoxGeometry(width * 0.94, height * 0.52, length * 0.92), darkGlassMat);
+    busCabin.position.set(0, height * 0.82, 0);
+    busCabin.castShadow = true;
+    chassis.add(busCabin);
+  } else if (type === 'truck') {
+    // Tractor Cab
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(width * 0.94, height * 0.58, length * 0.35), paintMat);
+    cab.position.set(0, height * 0.84, -length * 0.28);
+    cab.castShadow = true;
+    chassis.add(cab);
+
+    // Windshield
+    const cabGlass = new THREE.Mesh(new THREE.BoxGeometry(width * 0.9, height * 0.32, 0.4), darkGlassMat);
+    cabGlass.position.set(0, height * 0.88, -length * 0.45);
+    chassis.add(cabGlass);
+
+    // Cargo Box
+    const cargo = new THREE.Mesh(new THREE.BoxGeometry(width * 0.96, height * 0.72, length * 0.6), new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.6 }));
+    cargo.position.set(0, height * 0.82, length * 0.18);
+    cargo.castShadow = true;
+    chassis.add(cargo);
+  } else {
+    // Sedan Streamlined Greenhouse
+    const sedanCabin = new THREE.Mesh(new THREE.BoxGeometry(width * 0.88, height * 0.46, length * 0.54), darkGlassMat);
+    sedanCabin.position.set(0, height * 0.8, -length * 0.04);
+    sedanCabin.castShadow = true;
+    chassis.add(sedanCabin);
+
+    // Side Mirrors
+    const mirrorL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.25, 0.4), trimMat);
+    mirrorL.position.set(-width * 0.5 - 0.15, height * 0.62, -length * 0.18);
+    const mirrorR = mirrorL.clone();
+    mirrorR.position.x = width * 0.5 + 0.15;
+    chassis.add(mirrorL, mirrorR);
+  }
+
+  // 3. Bumpers
+  const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(width * 1.02, 0.55, 0.4), trimMat);
+  frontBumper.position.set(0, 0.6, -length / 2 - 0.1);
+  chassis.add(frontBumper);
+
+  const rearBumper = new THREE.Mesh(new THREE.BoxGeometry(width * 1.02, 0.55, 0.4), trimMat);
+  rearBumper.position.set(0, 0.6, length / 2 + 0.1);
+  chassis.add(rearBumper);
+
+  // 4. Headlights & Taillights
+  const hlL = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.3, 0.1), headlightMat);
+  hlL.position.set(-width * 0.35, height * 0.42, -length / 2 - 0.25);
+  const hlR = hlL.clone();
+  hlR.position.x = width * 0.35;
+  chassis.add(hlL, hlR);
+
+  const tlL = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.25, 0.1), taillightMat);
+  tlL.position.set(-width * 0.35, height * 0.42, length / 2 + 0.25);
+  const tlR = tlL.clone();
+  tlR.position.x = width * 0.35;
+  chassis.add(tlL, tlR);
+
+  // 5. Steerable Front Wheels with Rims
+  const frontSteerGroup = new THREE.Group();
+  const wheelbase = length * 0.6;
+  frontSteerGroup.position.set(0, 0.85, -wheelbase / 2);
+  chassis.add(frontSteerGroup);
+
+  const tireGeo = new THREE.CylinderGeometry(0.85, 0.85, 0.6, 20);
+  const tireMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.95 });
+  const rimGeo = new THREE.CylinderGeometry(0.5, 0.5, 0.62, 12);
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.2 });
+
+  function createWheelMesh(x, z) {
+    const wGroup = new THREE.Group();
+    const tire = new THREE.Mesh(tireGeo, tireMat);
+    tire.rotation.z = Math.PI / 2;
+    const rim = new THREE.Mesh(rimGeo, rimMat);
+    rim.rotation.z = Math.PI / 2;
+    wGroup.add(tire, rim);
+    wGroup.position.set(x, 0, z);
+    return wGroup;
+  }
+
+  frontSteerGroup.add(createWheelMesh(-width / 2, 0));
+  frontSteerGroup.add(createWheelMesh(width / 2, 0));
+
+  // Rear Wheels
+  chassis.add(createWheelMesh(-width / 2, wheelbase / 2));
+  chassis.add(createWheelMesh(width / 2, wheelbase / 2));
+
+  return { root, chassis, frontSteerGroup, length, width, type };
+}
+
+// --- EXACT CURVATURE SPLINE TRAJECTORIES ---
+function buildSplineTrajectory(approach, turn) {
+  const ang = dirHeading[approach];
+  const stopDist = 44;
+
+  const startP = new THREE.Vector3(
+    Math.sin(ang) * stopDist + Math.cos(ang) * 11,
+    0,
+    Math.cos(ang) * stopDist - Math.sin(ang) * 11
+  );
+
+  let targetAngle = ang;
+  if (turn === 'left') targetAngle = ang + Math.PI / 2;
+  else if (turn === 'right') targetAngle = ang - Math.PI / 2;
+  else targetAngle = ang + Math.PI;
+
+  const exitDist = 110;
+  const endP = new THREE.Vector3(
+    Math.sin(targetAngle) * exitDist + Math.cos(targetAngle) * (-11),
+    0,
+    Math.cos(targetAngle) * exitDist - Math.sin(targetAngle) * (-11)
+  );
+
+  let cp1, cp2;
+  const inForward = new THREE.Vector3(-Math.sin(ang), 0, -Math.cos(ang));
+  const outForward = new THREE.Vector3(Math.sin(targetAngle), 0, Math.cos(targetAngle));
+
+  if (turn === 'straight') {
+    cp1 = new THREE.Vector3().copy(startP).addScaledVector(inForward, 35);
+    cp2 = new THREE.Vector3().copy(endP).addScaledVector(outForward, -35);
+  } else if (turn === 'left') {
+    cp1 = new THREE.Vector3().copy(startP).addScaledVector(inForward, 22);
+    cp2 = new THREE.Vector3().copy(endP).addScaledVector(outForward, -22);
+  } else {
+    cp1 = new THREE.Vector3().copy(startP).addScaledVector(inForward, 38);
+    cp2 = new THREE.Vector3().copy(endP).addScaledVector(outForward, -38);
+  }
+
+  return new THREE.CubicBezierCurve3(startP, cp1, cp2, endP);
+}
+
+// --- VEHICLE ENTITY CLASS ---
+class VehicleEntity {
+  constructor(approach, forcedType = null) {
+    this.approach = approach;
+    this.s = -240;
+    
+    this.baseV = 16.0 + Math.random() * 3.0;
+    this.v = this.baseV;
+    this.v0 = 20.0;
+    this.a_max = 3.2;
+    this.b_comf = 2.8;
+    this.T_gap = 1.0;
+    this.s0 = 4.0;
+
+    const types = ['car', 'car', 'bus', 'truck'];
+    const selectedType = forcedType || types[Math.floor(Math.random() * types.length)];
+    const vMesh = buildDetailedVehicle(selectedType);
+
+    this.root = vMesh.root;
+    this.chassis = vMesh.chassis;
+    this.frontSteer = vMesh.frontSteerGroup;
+    this.length = vMesh.length;
+    this.width = vMesh.width;
+    this.type = selectedType;
+
+    const turns = ['straight', 'straight', 'left', 'right'];
+    this.turn = turns[Math.floor(Math.random() * turns.length)];
+    this.isTurning = false;
+    this.curveProgress = 0;
+    this.curve = null;
+    this.curveLen = 1;
+
+    scene.add(this.root);
+    this.updateMesh(0);
+  }
+
+  computeIDM(gap, deltaV) {
+    const s_star = this.s0 + Math.max(0, (this.v * this.T_gap) + ((this.v * deltaV) / (2 * Math.sqrt(this.a_max * this.b_comf))));
+    const free = 1 - Math.pow(Math.max(0, this.v / this.v0), 4);
+    const brake = Math.pow(s_star / Math.max(0.5, gap), 2);
+    return this.a_max * (free - brake);
+  }
+
+  updatePhysics(dt, leadCar, isRedAtStop) {
+    let gap = 999;
+    let deltaV = 0;
+
+    if (isRedAtStop && !this.isTurning && this.s < 0) {
+      gap = -this.s - (this.length / 2);
+      deltaV = this.v;
+    }
+
+    if (leadCar && !leadCar.isTurning) {
+      const realGap = (leadCar.s - this.s) - (leadCar.length / 2 + this.length / 2);
+      if (realGap < gap) {
+        gap = realGap;
+        deltaV = this.v - leadCar.v;
+      }
+    }
+
+    const acc = this.computeIDM(gap, deltaV);
+    this.v = Math.max(0, this.v + acc * dt);
+
+    const effV = this.v * globalSpeedMultiplier;
+
+    if (!this.isTurning) {
+      this.s += effV * dt;
+      if (this.s >= 0) {
+        this.isTurning = true;
+        this.curve = buildSplineTrajectory(this.approach, this.turn);
+        this.curveLen = this.curve.getLength();
+        this.curveProgress = 0;
+        fsm.clearedCars++;
+      }
+    } else {
+      this.curveProgress += (effV * dt) / this.curveLen;
+    }
+
+    this.updateMesh(acc);
+  }
+
+  updateMesh(acc) {
+    const ang = dirHeading[this.approach];
+
+    if (!this.isTurning) {
+      this.root.rotation.y = ang + Math.PI;
+      const rightX = Math.cos(ang);
+      const rightZ = -Math.sin(ang);
+
+      const worldDist = 44 - this.s;
+      this.root.position.x = Math.sin(ang) * worldDist + rightX * 11;
+      this.root.position.z = Math.cos(ang) * worldDist + rightZ * 11;
+
+      this.frontSteer.rotation.y = 0;
+      this.chassis.rotation.z = THREE.MathUtils.lerp(this.chassis.rotation.z, 0, 0.1);
+    } else {
+      const t = Math.min(1.0, this.curveProgress);
+      const pt = this.curve.getPointAt(t);
+      const tangent = this.curve.getTangentAt(t);
+
+      this.root.position.copy(pt);
+      const heading = Math.atan2(tangent.x, tangent.z);
+      this.root.rotation.y = heading + Math.PI;
+
+      const steerFactor = (this.turn === 'right' ? -0.42 : (this.turn === 'left' ? 0.42 : 0.05));
+      this.frontSteer.rotation.y = steerFactor * Math.sin(t * Math.PI);
+
+      const roll = (this.v * this.v / 75) * (this.turn === 'right' ? 0.05 : -0.05);
+      this.chassis.rotation.z = THREE.MathUtils.lerp(this.chassis.rotation.z, roll, 0.15);
+    }
+
+    const pitch = THREE.MathUtils.clamp(acc * 0.02, -0.06, 0.04);
+    this.chassis.rotation.x = THREE.MathUtils.lerp(this.chassis.rotation.x, pitch, 0.15);
+  }
+
+  destroy() {
+    scene.remove(this.root);
+  }
+}
+
+// Spawning Logic
+let vehicles = [];
+
+function spawnVehicle(approach, forcedType = null) {
+  vehicles.push(new VehicleEntity(approach, forcedType));
+}
+
+function toggleMode() {
+  fsm.isAdaptive = !fsm.isAdaptive;
+  const btn = document.getElementById('mode-btn');
+  btn.textContent = fsm.isAdaptive ? "MODE: ADAPTIVE (ITCS)" : "MODE: FIXED (Non-ITCS)";
+  btn.style.borderColor = fsm.isAdaptive ? "var(--accent)" : "var(--red)";
+  fsm.initPhase(0);
+}
+
+function resetSim() {
+  vehicles.forEach(v => v.destroy());
+  vehicles = [];
+  fsm.clearedCars = 0;
+  fsm.activeIdx = 0;
+  fsm.initPhase(0);
+}
+
+// Initial Starting Population
+['S', 'E', 'N', 'W'].forEach(d => {
+  for (let i = 0; i < 3; i++) spawnVehicle(d);
+});
+fsm.initPhase(3);
+
+let lastTime = performance.now();
+let frameCount = 0;
+let lastFpsTime = performance.now();
+
+// --- MAIN LOOP ---
+function animate(now) {
+  const dt = Math.min((now - lastTime) / 1000, 0.05);
+  lastTime = now;
+
+  // FPS Counter
+  frameCount++;
+  if (now - lastFpsTime >= 1000) {
+    document.getElementById('fps-counter').textContent = `${frameCount} FPS`;
+    frameCount = 0;
+    lastFpsTime = now;
+  }
+
+  // 1. Count Active Approach Queues
+  const activeApp = fsm.getActiveApproach();
+  let queueCount = 0;
+  vehicles.forEach(v => {
+    if (v.approach === activeApp && !v.isTurning && v.s >= -140 && v.s <= 0 && v.v < 0.8) {
+      queueCount++;
+    }
+  });
+
+  // 2. Update FSM State Controller
+  fsm.update(dt, queueCount);
+
+  // 3. Update Signal Fixtures
+  const remainingSec = Math.max(0, Math.ceil(fsm.timer));
+  directions.forEach(d => {
+    const f = signalFixtures[d];
+    const isCur = (d === activeApp);
+    const colR = (isCur && fsm.state === 'RED') || !isCur ? 0xef4444 : 0x222222;
+    const colY = (isCur && fsm.state === 'YELLOW') ? 0xf59e0b : 0x222222;
+    const colG = (isCur && fsm.state === 'GREEN') ? 0x10b981 : 0x222222;
+
+    f.bulbR1.material.color.setHex(colR);
+    f.bulbY1.material.color.setHex(colY);
+    f.bulbG1.material.color.setHex(colG);
+
+    f.bulbR2.material.color.setHex(colR);
+    f.bulbY2.material.color.setHex(colY);
+    f.bulbG2.material.color.setHex(colG);
+
+    if (isCur) {
+      f.timerMat.map = makeTimerTexture(`${remainingSec}`);
+      f.timerMat.needsUpdate = true;
+    } else {
+      f.timerMat.map = makeTimerTexture("--");
+      f.timerMat.needsUpdate = true;
+    }
+  });
+
+  // 4. Update Vehicles via IDM Car Following
+  vehicles.forEach((v, idx) => {
+    const isGreen = (v.approach === activeApp && fsm.state === 'GREEN');
+    const isYellow = (v.approach === activeApp && fsm.state === 'YELLOW');
+
+    let isRed = true;
+    if (isGreen) isRed = false;
+    else if (isYellow && v.s > -15) isRed = false;
+
+    let leadCar = null;
+    let minGap = 999;
+    vehicles.forEach((other, oIdx) => {
+      if (idx !== oIdx && other.approach === v.approach && !other.isTurning && other.s > v.s) {
+        const gap = other.s - v.s;
+        if (gap < minGap) {
+          minGap = gap;
+          leadCar = other;
+        }
+      }
+    });
+
+    if (v.approach === activeApp && v.s > -75 && v.s < -60 && v.v > 3.0) {
+      fsm.registerArrival();
+    }
+
+    v.updatePhysics(dt, leadCar, isRed);
+  });
+
+  // Cull finished vehicles
+  vehicles = vehicles.filter(v => {
+    if (v.isTurning && v.curveProgress >= 1.0) {
+      v.destroy();
+      return false;
+    }
+    return true;
+  });
+
+  // 5. Controls & Render Scene
+  controls.update();
+  renderer.render(scene, camera);
+
+  // 6. Render Gantry CCTV Feeds
+  renderCCTV('c-N', 'N');
+  renderCCTV('c-E', 'E');
+  renderCCTV('c-S', 'S');
+  renderCCTV('c-W', 'W');
+
+  // 7. Render Fuzzy Curves & Telemetry HUD
+  drawFuzzyCurve(queueCount);
+  updateHUD(queueCount);
+
+  requestAnimationFrame(animate);
+}
+
+// --- CCTV YOLO BOUNDING BOX PROJECTION ---
+function renderCCTV(canvasId, dir) {
+  const c = document.getElementById(canvasId);
+  const cx = c.getContext('2d');
+  c.width = c.clientWidth;
+  c.height = c.clientHeight;
+
+  cx.fillStyle = '#060911';
+  cx.fillRect(0, 0, c.width, c.height);
+
+  cx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+  cx.lineWidth = 1;
+  cx.strokeRect(10, 8, c.width - 20, c.height - 16);
+
+  let inCamCount = 0;
+  vehicles.filter(v => v.approach === dir && !v.isTurning && v.s >= -200 && v.s <= 0).forEach(v => {
+    inCamCount++;
+    const progress = (v.s + 200) / 200;
+    const y = progress * (c.height - 30) + 5;
+    const x = c.width / 2 - 12;
+
+    const w = v.width * 2.5;
+    const h = v.length * 1.5;
+
+    cx.strokeStyle = '#10b981';
+    cx.lineWidth = 1.2;
+    cx.strokeRect(x, y, w, h);
+
+    cx.beginPath();
+    cx.arc(x + w / 2, y + h / 2, 2.2, 0, Math.PI * 2);
+    cx.fillStyle = '#ef4444';
+    cx.fill();
+
+    cx.fillStyle = '#10b981';
+    cx.font = '7px monospace';
+    cx.fillText(`${v.type} 0.94`, x, y - 2);
+  });
+
+  const countTag = document.getElementById(`tag-${dir.toLowerCase()}`);
+  if (countTag) countTag.textContent = `${inCamCount} veh`;
+}
+
+// --- FUZZY CURVE CANVAS RENDERING ---
+function drawFuzzyCurve(currentQueue) {
+  const c = document.getElementById('fuzzy-canvas');
+  const cx = c.getContext('2d');
+  c.width = c.clientWidth;
+  c.height = c.clientHeight;
+
+  cx.clearRect(0, 0, c.width, c.height);
+
+  const w = c.width;
+  const h = c.height - 8;
+
+  function drawTri(p1, p2, p3, strokeColor, fillColor) {
+    cx.beginPath();
+    cx.moveTo(p1 * w, h);
+    cx.lineTo(p2 * w, 8);
+    cx.lineTo(p3 * w, h);
+    cx.strokeStyle = strokeColor;
+    cx.fillStyle = fillColor;
+    cx.lineWidth = 1.5;
+    cx.fill();
+    cx.stroke();
+  }
+
+  drawTri(0.0, 0.0, 0.4, '#38bdf8', 'rgba(56, 189, 248, 0.15)');
+  drawTri(0.2, 0.5, 0.8, '#f59e0b', 'rgba(245, 158, 11, 0.15)');
+  drawTri(0.6, 1.0, 1.0, '#ef4444', 'rgba(239, 68, 68, 0.15)');
+
+  const normX = Math.min(1.0, currentQueue / 20) * w;
+  cx.beginPath();
+  cx.moveTo(normX, 0);
+  cx.lineTo(normX, h);
+  cx.strokeStyle = '#fff';
+  cx.lineWidth = 2;
+  cx.setLineDash([3, 3]);
+  cx.stroke();
+  cx.setLineDash([]);
+}
+
+// --- TELEMETRY HUD UPDATE ---
+function updateHUD(activeQueue) {
+  const appNames = { S: 'SOUTH (L1)', E: 'EAST (L2)', N: 'NORTH (L3)', W: 'WEST (L4)' };
+  const currentApp = fsm.getActiveApproach();
+  document.getElementById('hud-approach').textContent = appNames[currentApp];
+
+  document.getElementById('hud-red').className = `aspect red ${fsm.state === 'RED' ? 'on' : ''}`;
+  document.getElementById('hud-yel').className = `aspect yellow ${fsm.state === 'YELLOW' ? 'on' : ''}`;
+  document.getElementById('hud-grn').className = `aspect green ${fsm.state === 'GREEN' ? 'on' : ''}`;
+
+  document.getElementById('hud-badge').textContent = fsm.state;
+  document.getElementById('hud-badge').style.background = fsm.state === 'GREEN' ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.2)';
+  document.getElementById('hud-badge').style.color = fsm.state === 'GREEN' ? '#34d399' : '#fbbf24';
+
+  document.getElementById('hud-time').textContent = Math.max(0, Math.ceil(fsm.timer)) + 's';
+  document.getElementById('hud-base-time').textContent = fsm.allocatedDuration + 's';
+  document.getElementById('hud-ext-time').textContent = `+${(fsm.extensions * 2.5).toFixed(1)}s`;
+
+  document.getElementById('fuzzy-queue-val').textContent = `${activeQueue} vehicles`;
+  document.getElementById('fuzzy-calc-time').textContent = `${fuzzyCalculateGreen(activeQueue)} seconds`;
+
+  document.getElementById('tel-headway').textContent = `${fsm.lastVehicleSeen.toFixed(1)}s`;
+  document.getElementById('tel-ext').textContent = `${fsm.extensions} (+${(fsm.extensions * 2.5).toFixed(1)}s)`;
+  document.getElementById('tel-cleared').textContent = `${fsm.clearedCars} cars`;
+  document.getElementById('tel-event').textContent = fsm.lastEvent;
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = container.clientWidth / container.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(container.clientWidth, container.clientHeight);
+});
+
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>

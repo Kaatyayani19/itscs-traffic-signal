@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ITSCS Study Notes</title>
+<title>ITSCS Study Notes - Stop 6</title>
 <style>
   :root {
     --bg: #0f172a;
@@ -13,6 +13,8 @@
     --accent-glow: rgba(59, 130, 246, 0.5);
     --green: #10b981;
     --code-bg: #0b1120;
+    --amber: #f59e0b;
+    --purple: #a855f7;
   }
   body {
     font-family: 'Segoe UI', system-ui, sans-serif;
@@ -22,37 +24,26 @@
     padding: 40px 20px;
     line-height: 1.6;
   }
-  .container {
-    max-width: 800px;
-    margin: 0 auto;
-  }
-  h1 {
-    text-align: center;
-    color: var(--accent);
-    font-size: 2.5rem;
-    margin-bottom: 40px;
-    text-shadow: 0 0 15px var(--accent-glow);
-  }
+  .container { max-width: 860px; margin: 0 auto; }
+  h1 { text-align: center; color: var(--accent); font-size: 2.3rem; margin-bottom: 30px; text-shadow: 0 0 15px var(--accent-glow); }
   .note-card {
     background: var(--card-bg);
     border-radius: 16px;
-    padding: 30px;
-    margin-bottom: 30px;
+    padding: 28px;
+    margin-bottom: 28px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     border: 1px solid #334155;
     position: relative;
     overflow: hidden;
   }
   .note-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; width: 6px; height: 100%;
-    background: var(--accent);
+    content: ''; position: absolute; top: 0; left: 0; width: 6px; height: 100%;
+    background: var(--purple);
   }
   .stop-badge {
     display: inline-block;
-    background: rgba(59, 130, 246, 0.2);
-    color: #60a5fa;
+    background: rgba(168, 85, 247, 0.2);
+    color: #c084fc;
     padding: 6px 14px;
     border-radius: 20px;
     font-size: 0.85rem;
@@ -61,43 +52,47 @@
     letter-spacing: 1px;
     margin-bottom: 15px;
   }
-  h2 { margin-top: 0; font-size: 1.8rem; color: #fff; }
-  h3 { color: #94a3b8; font-size: 1.2rem; border-bottom: 1px solid #334155; padding-bottom: 8px; margin-top: 25px;}
-  p, li { color: #cbd5e1; font-size: 1.05rem; }
+  h2 { margin-top: 0; font-size: 1.7rem; color: #fff; }
+  h3 { color: #94a3b8; font-size: 1.2rem; border-bottom: 1px solid #334155; padding-bottom: 8px; margin-top: 22px; }
+  p, li { color: #cbd5e1; font-size: 1.02rem; }
   .concept-box {
     background: rgba(16, 185, 129, 0.1);
     border-left: 4px solid var(--green);
     padding: 15px 20px;
     border-radius: 0 8px 8px 0;
-    margin: 20px 0;
+    margin: 18px 0;
   }
-  .concept-box h4 { margin: 0 0 10px 0; color: var(--green); font-size: 1.1rem;}
-  .doubt-box {
-    background: rgba(245, 158, 11, 0.1);
-    border-left: 4px solid #f59e0b;
-    padding: 15px 20px;
-    border-radius: 0 8px 8px 0;
-    margin: 20px 0;
-  }
-  .doubt-box h4 { margin: 0 0 10px 0; color: #f59e0b; font-size: 1.1rem; }
-  pre {
-    background: var(--code-bg);
-    padding: 20px;
-    border-radius: 8px;
-    overflow-x: auto;
-    border: 1px solid #1e293b;
-  }
-  code { font-family: 'Fira Code', Consolas, monospace; color: #6ee7b7; font-size: 0.95rem; }
+  .concept-box h4 { margin: 0 0 8px 0; color: var(--green); font-size: 1.1rem; }
   .visual {
-    text-align: center;
-    background: #0f172a;
-    padding: 30px;
+    background: #0b1120;
+    padding: 24px;
     border-radius: 12px;
     margin: 20px 0;
-    border: 1px dashed #475569;
+    border: 1px solid #334155;
+    text-align: center;
   }
-  ul { padding-left: 20px; }
-  li { margin-bottom: 10px; }
+  pre {
+    background: var(--code-bg);
+    padding: 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    border: 1px solid #334155;
+  }
+  code { font-family: 'Fira Code', Consolas, monospace; color: #6ee7b7; font-size: 0.95rem; }
+  .step-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: rgba(59, 130, 246, 0.25);
+    color: #93c5fd;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-right: 6px;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+  th, td { border: 1px solid #334155; padding: 10px 14px; text-align: left; font-size: 0.95rem; }
+  th { background: #0f172a; color: #60a5fa; }
+  td { color: #cbd5e1; }
 </style>
 </head>
 <body>
@@ -105,95 +100,89 @@
   <h1>🧠 ITSCS Study Notes</h1>
 
   <div class="note-card">
-    <div class="stop-badge">Stop 4</div>
-    <h2>Vehicle Detection with YOLOv8</h2>
-    
-    <h3>Goal</h3>
-    <p>Feed video frames into a pretrained YOLOv8 model and display detection boxes around vehicles.</p>
-    
-    <div class="concept-box">
-      <h4>💡 Key Concepts</h4>
-      <ul>
-        <li><strong>Model:</strong> <code>YOLOv8 Nano (yolov8n.pt)</code> is used for fast, lightweight inference on standard machines.</li>
-        <li><strong>Filtering:</strong> The COCO dataset has 80 classes. We filter to keep only vehicles: <code>2</code> (car), <code>3</code> (motorcycle), <code>5</code> (bus), <code>7</code> (truck).</li>
-      </ul>
-    </div>
+    <div class="stop-badge">Stop 6 · Brain of ITSCS</div>
+    <h2>Fuzzy Logic Controller: From Raw Counts to Signal Timing</h2>
 
-    <h3>The Code</h3>
-    <pre><code>import cv2
-from ultralytics import YOLO
-
-model = YOLO("yolov8n.pt")
-video = cv2.VideoCapture("data/traffic2.mp4")
-VEHICLE_CLASSES = {2, 3, 5, 7}
-
-while video.isOpened():
-    success, frame = video.read()
-    if not success: break
-    
-    results = model(frame, conf=0.5, verbose=False)
-    
-    for box in results[0].boxes:
-        class_id = int(box.cls[0])
-        if class_id in VEHICLE_CLASSES:
-            confidence = float(box.conf[0])
-            name = model.names[class_id]
-            x1, y1, x2, y2 = map(int, box.xyxy[0].tolist())
-            
-            cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
-            cv2.putText(frame, f"{name} {confidence:.2f}", (x1, max(20, y1 - 10)), 
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 2)
-            
-    cv2.imshow("Stop 4: Vehicle Detection", frame)
-    if cv2.waitKey(25) & 0xFF == ord('q'): break
-
-video.release()
-cv2.destroyAllWindows()</code></pre>
-  </div>
-
-  <div class="note-card">
-    <div class="stop-badge" style="background: rgba(16, 185, 129, 0.2); color: #10b981;">Stop 5</div>
-    <h2>Count Cars, Lane by Lane</h2>
-    
-    <h3>Goal</h3>
-    <p>Convert raw vehicle detection boxes into specific lane counts.</p>
-
-    <div class="doubt-box">
-      <h4>🤔 Doubt: How do we differentiate lanes if YOLO just draws boxes?</h4>
-      <p>YOLO doesn't know what a lane is. We have to map out the lanes ourselves and check if a car's center falls inside those maps.</p>
-    </div>
-
-    <div class="concept-box">
-      <h4>💡 The Logic: ROIs & Centroids</h4>
-      <ul>
-        <li><strong>Regions of Interest (ROIs):</strong> We find the (x, y) coordinates for the corners of each lane on the screen and draw invisible polygons.</li>
-        <li><strong>Find the Centroid:</strong> Calculate the exact center of YOLO's green box using the coordinates:<br>
-        <code>center_x = (x1 + x2) / 2</code><br>
-        <code>center_y = (y1 + y2) / 2</code></li>
-        <li><strong>The Check:</strong> Use OpenCV (Point Polygon Test) to check if the car's centroid dot falls inside the Lane 1 polygon or the Lane 2 polygon.</li>
-      </ul>
-    </div>
+    <h3>1. Why Fuzzy Logic? (Crisp Logic vs Fuzzy Logic)</h3>
+    <p>Standard programming uses <strong>Crisp Logic</strong> (strict True/False). If <code>count &lt;= 5</code> is Low (15s) and <code>count &gt; 5</code> is Medium (30s), then 5 cars get 15s while 6 cars instantly jump to 30s. That sharp jump causes sudden green-time spikes.</p>
+    <p><strong>Fuzzy Logic</strong> allows degrees of truth between 0 and 1. A count of 5 cars can simultaneously be <strong>60% Low</strong> and <strong>40% Medium</strong>, yielding a smoothly blended time (e.g., 21 seconds).</p>
 
     <div class="visual">
-      <svg width="400" height="200" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
-        <!-- Road/Lane Background -->
-        <polygon points="100,20 300,20 380,180 20,180" fill="#1e293b" stroke="#334155" stroke-width="2"/>
-        <line x1="200" y1="20" x2="200" y2="180" stroke="#fcd34d" stroke-width="4" stroke-dasharray="10,10"/>
+      <svg width="620" height="230" viewBox="0 0 620 230" xmlns="http://www.w3.org/2000/svg">
+        <!-- Axes -->
+        <line x1="50" y1="180" x2="580" y2="180" stroke="#64748b" stroke-width="2"/>
+        <line x1="50" y1="180" x2="50" y2="30" stroke="#64748b" stroke-width="2"/>
+        <text x="300" y="215" fill="#94a3b8" font-size="12" text-anchor="middle">Vehicle Count in Lane</text>
+        <text x="20" y="110" fill="#94a3b8" font-size="12" transform="rotate(-90 20,110)" text-anchor="middle">Membership (&mu;)</text>
         
-        <!-- ROI Overlay Lane 1 (Left) -->
-        <polygon points="105,25 195,25 195,175 25,175" fill="rgba(59,130,246,0.2)" stroke="#3b82f6" stroke-width="2" stroke-dasharray="4,4"/>
-        <text x="70" y="160" fill="#3b82f6" font-family="sans-serif" font-weight="bold">LANE 1 ROI</text>
-        
-        <!-- Car Box -->
-        <rect x="80" y="80" width="80" height="60" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="2"/>
-        <!-- Centroid -->
-        <circle cx="120" cy="110" r="5" fill="#ef4444"/>
-        <text x="135" y="115" fill="#ef4444" font-family="sans-serif" font-size="13px" font-weight="bold">Centroid</text>
-      </svg>
-      <p style="font-size: 0.9rem; color: #94a3b8; margin-top: 15px;">Visual: Calculating if the center dot (Centroid) falls inside the virtual Lane 1 boundary (ROI).</p>
-    </div>
-  </div>
+        <!-- Y ticks -->
+        <text x="40" y="35" fill="#64748b" font-size="11" text-anchor="end">1.0</text>
+        <text x="40" y="185" fill="#64748b" font-size="11" text-anchor="end">0.0</text>
 
+        <!-- Curve: Low (Green) -->
+        <polyline points="50,40 120,40 220,180" fill="none" stroke="#10b981" stroke-width="3"/>
+        <text x="110" y="30" fill="#10b981" font-weight="bold" font-size="12">LOW</text>
+
+        <!-- Curve: Medium (Blue) -->
+        <polyline points="150,180 260,40 370,180" fill="none" stroke="#3b82f6" stroke-width="3"/>
+        <text x="260" y="30" fill="#3b82f6" font-weight="bold" font-size="12">MEDIUM</text>
+
+        <!-- Curve: High (Red) -->
+        <polyline points="300,180 430,40 560,40" fill="none" stroke="#ef4444" stroke-width="3"/>
+        <text x="450" y="30" fill="#ef4444" font-weight="bold" font-size="12">HIGH</text>
+
+        <!-- Example Vehicle marker at 5 vehicles -->
+        <line x1="190" y1="30" x2="190" y2="180" stroke="#fcd34d" stroke-dasharray="4,4" stroke-width="2"/>
+        <circle cx="190" cy="95" r="4" fill="#10b981"/>
+        <circle cx="190" cy="130" r="4" fill="#3b82f6"/>
+        <text x="190" y="200" fill="#fcd34d" font-size="11" font-weight="bold" text-anchor="middle">Count = 5</text>
+        <text x="200" y="95" fill="#10b981" font-size="11">60% Low</text>
+        <text x="200" y="130" fill="#3b82f6" font-size="11">40% Medium</text>
+      </svg>
+      <p style="font-size:0.88rem; color:#94a3b8; margin:8px 0 0;">Membership functions blend overlapping categories instead of hard on/off cutoffs.</p>
+    </div>
+
+    <h3>2. The 3 Steps of a Fuzzy Engine</h3>
+    <div class="concept-box">
+      <h4><span class="step-pill">Step 1</span> Fuzzification</h4>
+      <p>Convert crisp numbers (e.g., <code>count = 5</code>) into fuzzy membership degrees using shapes (triangles/trapezoids) for <strong>Low</strong>, <strong>Medium</strong>, and <strong>High</strong>.</p>
+    </div>
+
+    <div class="concept-box">
+      <h4><span class="step-pill">Step 2</span> Rule Evaluation (IF-THEN)</h4>
+      <p>Apply human-like traffic management heuristics:</p>
+      <ul>
+        <li><strong>Rule 1:</strong> IF traffic is <em>Low</em>, THEN green time is <em>Short (10-20s)</em>.</li>
+        <li><strong>Rule 2:</strong> IF traffic is <em>Medium</em>, THEN green time is <em>Moderate (25-40s)</em>.</li>
+        <li><strong>Rule 3:</strong> IF traffic is <em>High</em>, THEN green time is <em>Extended (45-60s)</em>.</li>
+      </ul>
+    </div>
+
+    <div class="concept-box">
+      <h4><span class="step-pill">Step 3</span> Defuzzification (Centroid Method)</h4>
+      <p>Combine the activated rule areas into one geometric shape and compute its center of gravity. This converts fuzzy outputs back into a single crisp number of seconds (e.g., <code>green_time = 21.4 seconds</code>).</p>
+    </div>
+
+    <h3>3. Python Implementation (Standalone Prototype)</h3>
+    <pre><code># Prototype Rule-Based Fuzzy Mapper
+def compute_green_time(vehicle_count: int) -> int:
+    # Floor: 10s minimum, Ceiling: 60s maximum
+    if vehicle_count == 0:
+        return 10
+    
+    # Linear scale with smooth saturation
+    base_time = 10
+    seconds_per_vehicle = 3.5
+    allocated = int(base_time + (vehicle_count * seconds_per_vehicle))
+    
+    return min(max(allocated, 10), 60)
+
+# Quick sanity check:
+# 2 cars -> 17s
+# 5 cars -> 27s
+# 15 cars -> 60s (capped)
+</code></pre>
+  </div>
 </div>
 </body>
 </html>
