@@ -412,6 +412,40 @@
     </div>
   </div>
 
+  <!-- Traffic Flow Control -->
+  <div class="card">
+    <div class="sidebar-section-title">
+      <span>🚥 Traffic Flow Control</span>
+      <span class="sidebar-badge" id="stream-badge">STREAM: RUNNING</span>
+    </div>
+    <div class="control-group">
+      <div class="burst-row">
+        <button id="stream-btn" class="btn-inject" style="flex:1; border-color:#ef4444; color:#f87171;" onclick="toggleTrafficStream()">⏹ Stop Traffic</button>
+        <button class="btn-inject" style="flex:1;" onclick="clearAllVehicles()">🧹 Clear All Vehicles</button>
+      </div>
+      <div class="slider-row">
+        <span>South (veh/min)</span>
+        <input type="range" id="rate-S" min="0" max="90" step="1" value="30" oninput="updateLaneRate('S')">
+        <span class="slider-val" id="rate-val-S">30</span>
+      </div>
+      <div class="slider-row">
+        <span>East (veh/min)</span>
+        <input type="range" id="rate-E" min="0" max="90" step="1" value="30" oninput="updateLaneRate('E')">
+        <span class="slider-val" id="rate-val-E">30</span>
+      </div>
+      <div class="slider-row">
+        <span>North (veh/min)</span>
+        <input type="range" id="rate-N" min="0" max="90" step="1" value="30" oninput="updateLaneRate('N')">
+        <span class="slider-val" id="rate-val-N">30</span>
+      </div>
+      <div class="slider-row">
+        <span>West (veh/min)</span>
+        <input type="range" id="rate-W" min="0" max="90" step="1" value="30" oninput="updateLaneRate('W')">
+        <span class="slider-val" id="rate-val-W">30</span>
+      </div>
+    </div>
+  </div>
+
   <!-- 3. Gantry CCTV Feeds -->
   <div class="card">
     <div class="sidebar-section-title">
@@ -518,6 +552,38 @@ function initWebSocketBridge() {
 
 // --- GLOBAL CONTROLS & MANUAL VEHICLE INJECTION ---
 let globalSpeedMultiplier = 1.6;
+
+// --- PER-APPROACH TRAFFIC CONTROL ---
+const laneRates = { S: 30, E: 30, N: 30, W: 30 };  // vehicles per minute
+let trafficRunning = true;
+
+function updateLaneRate(dir) {
+  const val = parseInt(document.getElementById('rate-' + dir).value);
+  laneRates[dir] = val;
+  document.getElementById('rate-val-' + dir).textContent = val;
+}
+
+function toggleTrafficStream() {
+  trafficRunning = !trafficRunning;
+  const btn = document.getElementById('stream-btn');
+  const badge = document.getElementById('stream-badge');
+  if (trafficRunning) {
+    btn.textContent = "⏹ Stop Traffic";
+    btn.style.borderColor = "#ef4444";
+    btn.style.color = "#f87171";
+    badge.textContent = "STREAM: RUNNING";
+  } else {
+    btn.textContent = "▶ Start Traffic";
+    btn.style.borderColor = "#10b981";
+    btn.style.color = "#34d399";
+    badge.textContent = "STREAM: STOPPED";
+  }
+}
+
+function clearAllVehicles() {
+  vehicles.forEach(v => v.destroy());
+  vehicles = [];
+}
 const fleetClasses = ['bike', 'auto', 'car', 'car', 'suv', 'bus', 'truck'];
 
 function updateSpeedMultiplier() {
@@ -1510,10 +1576,13 @@ function animate(now) {
     lastFpsTime = now;
   }
 
-  // Steady background arrival stream so both modes can be continuously benchmarked
-  if (Math.random() < 0.038) {
-    const randomDir = directions[Math.floor(Math.random() * 4)];
-    spawnVehicle(randomDir);
+  // User-controlled arrival stream (rate per approach, can be stopped)
+  if (trafficRunning) {
+    directions.forEach(d => {
+      if (Math.random() < (laneRates[d] / 60) * dt) {
+        spawnVehicle(d);
+      }
+    });
   }
 
   // 1. Count Queues & Calculate Live Average Wait Time
